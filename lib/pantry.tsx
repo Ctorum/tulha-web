@@ -242,6 +242,21 @@ function useStore() {
     [commit],
   );
 
+  /** Sets an exact quantity (typed). Same low-stock rule and toast as consume. */
+  const setQty = useCallback(
+    (id: string, qty: number) => {
+      const item = stateRef.current?.items.find((i) => i.id === id);
+      if (!item || !Number.isFinite(qty) || qty < 0 || qty === item.qty) return;
+      const message = qty === 0 ? `Acabou: ${item.name.toLowerCase()}. Está na lista.` : undefined;
+      commit((st) => {
+        const items = st.items.map((i) => (i.id === id ? { ...i, qty } : i));
+        const next = items.find((i) => i.id === id)!;
+        return { items, list: qty < item.qty ? ensureListed(st.list, next) : st.list };
+      }, message);
+    },
+    [commit],
+  );
+
   const finish = useCallback(
     (id: string, how: "used" | "discarded") => {
       const item = stateRef.current?.items.find((i) => i.id === id);
@@ -365,6 +380,7 @@ function useStore() {
     undo,
     dismissToast,
     adjust,
+    setQty,
     consume,
     finish,
     saveItem,

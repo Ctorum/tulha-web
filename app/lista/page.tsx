@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import { SECTIONS, defaultPlaceFor, usePantry, type ListEntry } from "@/lib/pantry";
-import { Skeleton, fmtQty } from "@/components/shell";
+import { Skeleton } from "@/components/shell";
+import { QtyField } from "@/components/qty-field";
 import { IconBag, IconCheck, IconMinus, IconPlus, IconX } from "@/components/icons";
 import { BasketArt } from "@/components/illustrations";
 import { ItemIcon } from "@/components/item-icon";
@@ -164,7 +165,7 @@ function CartRow({ entry }: { entry: ListEntry }) {
           >
             <IconMinus size={18} />
           </button>
-          <output className="stepper-value">{fmtQty(entry.qty)}</output>
+          <QtyField value={entry.qty} min={1} label={`Quantidade de ${entry.name}`} onCommit={(n) => updateEntry(entry.id, { qty: n })} />
           <button type="button" aria-label="Mais" onClick={() => updateEntry(entry.id, { qty: entry.qty + 1 })}>
             <IconPlus size={18} />
           </button>
