@@ -15,12 +15,13 @@ import {
   type Place,
   type Section,
 } from "@/lib/pantry";
-import { IconAlert, IconClock, IconList, IconMinus, IconPlus, IconShelf, IconTrash } from "./icons";
+import { IconAlert, IconBars, IconClock, IconList, IconMinus, IconPlus, IconShelf, IconTrash } from "./icons";
 
 const LINKS = [
   { href: "/", label: "Despensa", Icon: IconShelf },
   { href: "/vence", label: "Vence logo", Icon: IconClock },
   { href: "/lista", label: "Lista", Icon: IconList },
+  { href: "/consumo", label: "Consumo", Icon: IconBars },
 ];
 
 export function Nav() {
@@ -40,7 +41,7 @@ export function Nav() {
         {LINKS.map(({ href, label, Icon }, idx) => {
           const active = path === href;
           return (
-            <li key={href} style={{ order: idx < 2 ? idx : 3 }}>
+            <li key={href} style={{ order: idx < 2 ? idx : idx + 1 }}>
               <Link href={href} className="nav-link" aria-current={active ? "page" : undefined}>
                 <span className="nav-icon">
                   <Icon />

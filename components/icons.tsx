@@ -80,3 +80,8 @@ export const IconBag = (p: P) => (
     <path d="M9 8V6.5a3 3 0 0 1 6 0V8" />
   </Svg>
 );
+export const IconBars = (p: P) => (
+  <Svg {...p}>
+    <path d="M4 20h16M7 20v-6M12 20V5M17 20v-9" />
+  </Svg>
+);
