@@ -77,9 +77,9 @@ export default function ConsumptionPage() {
           <h1 className="band-title">Consumo</h1>
           {data && !empty && <p className="band-summary">{summary(data.buckets, period)}</p>}
         </div>
-        <div className="segmented segmented-2" role="radiogroup" aria-label="Período">
+        <div className="places" role="radiogroup" aria-label="Período">
           {PERIODS.map((p) => (
-            <label key={p.id} className="segment">
+            <label key={p.id} className="place">
               <input type="radio" name={groupId} value={p.id} checked={period === p.id} onChange={() => setPeriod(p.id)} />
               <span>{p.label}</span>
             </label>
@@ -148,7 +148,8 @@ function Chart({ buckets, period }: { buckets: Bucket[]; period: Period }) {
           </div>
         ))}
       </div>
-      <table className="sr-only">
+      <div className="sr-only">
+      <table>
         <caption>Itens usados e jogados fora por {period === "week" ? "semana" : "mês"}</caption>
         <thead>
           <tr>
@@ -170,6 +171,7 @@ function Chart({ buckets, period }: { buckets: Bucket[]; period: Period }) {
           ))}
         </tbody>
       </table>
+      </div>
     </figure>
   );
 }
