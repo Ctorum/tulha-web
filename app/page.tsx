@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import { PLACES, daysUntil, expiryLabel, expiryTone, usePantry, type Item, type Place } from "@/lib/pantry";
-import { Skeleton, fmtQty } from "@/components/shell";
+import { Skeleton } from "@/components/shell";
+import { QtyField } from "@/components/qty-field";
 import { IconAlert, IconClock, IconMinus, IconPlus, IconSearch } from "@/components/icons";
 import { JarArt } from "@/components/illustrations";
 import { ItemIcon } from "@/components/item-icon";
@@ -162,7 +163,7 @@ function Stat({ label, n, href, tone }: { label: string; n: number; href?: strin
 }
 
 function ItemRow({ item }: { item: Item }) {
-  const { state, openSheet, consume, adjust } = usePantry();
+  const { state, openSheet, consume, adjust, setQty } = usePantry();
   const tone = item.qty > 0 ? expiryTone(item.expires) : undefined;
   const listed = state?.list.some((e) => e.itemId === item.id && !e.checked);
   const out = item.qty === 0;
@@ -202,9 +203,7 @@ function ItemRow({ item }: { item: Item }) {
         <button type="button" aria-label={`Usar 1 ${item.unit} de ${item.name}`} onClick={() => consume(item.id)} disabled={item.qty <= 0}>
           <IconMinus size={18} />
         </button>
-        <output className="stepper-value" aria-live="polite">
-          {fmtQty(item.qty)} <small>{item.unit}</small>
-        </output>
+        <QtyField value={item.qty} unit={item.unit} label={`Quantidade de ${item.name}`} onCommit={(n) => setQty(item.id, n)} />
         <button type="button" aria-label={`Mais 1 ${item.unit} de ${item.name}`} onClick={() => adjust(item.id, 1)}>
           <IconPlus size={18} />
         </button>

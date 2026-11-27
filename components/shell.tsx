@@ -15,6 +15,8 @@ import {
   type Place,
   type Section,
 } from "@/lib/pantry";
+import { CATALOG, type CatalogItem } from "@/lib/catalog";
+import { QtyField, fmtQty } from "./qty-field";
 import { IconAlert, IconBars, IconClock, IconList, IconMinus, IconPlus, IconShelf, IconTrash } from "./icons";
 
 const LINKS = [
@@ -131,11 +133,32 @@ type Draft = {
 
 const EMPTY: Draft = { name: "", place: "armario", qty: 1, unit: "un", expires: "", min: 0, section: "Mercearia" };
 
+const norm = (s: string) => s.normalize("NFD").replace(/\p{Diacritic}/gu, "").trim().toLowerCase();
+
+// nome e apelidos sem acento e sem caixa -> item do catálogo
+const CATALOG_INDEX = new Map<string, CatalogItem>();
+for (const c of CATALOG) for (const n of [c.name, ...c.aliases]) if (!CATALOG_INDEX.has(norm(n))) CATALOG_INDEX.set(norm(n), c);
+
+const inDays = (n: number) => {
+  const d = new Date();
+  d.setDate(d.getDate() + n);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+};
+const QUICK_DATES = [
+  { label: "3 dias", days: 3 },
+  { label: "1 semana", days: 7 },
+  { label: "1 mês", days: 30 },
+];
+
+type Field = "place" | "unit" | "section";
+
 export function ItemSheet() {
   const { state, sheetItem, closeSheet, saveItem, removeItem } = usePantry();
   const ref = useRef<HTMLDialogElement>(null);
   const [draft, setDraft] = useState<Draft>(EMPTY);
   const [error, setError] = useState("");
+  // campos que a pessoa já mexeu: a sugestão do catálogo não passa por cima
+  const touched = useRef<Set<Field>>(new Set());
   const open = sheetItem !== undefined;
   const editing = sheetItem ?? null;
   const ids = useId();
@@ -144,12 +167,9 @@ export function ItemSheet() {
     const d = ref.current;
     if (!d) return;
     if (open && !d.open) {
-      setDraft(
-        editing
-          ? { ...editing, expires: editing.expires ?? "" }
-          : EMPTY,
-      );
+      setDraft(editing ? { ...editing, expires: editing.expires ?? "" } : EMPTY);
       setError("");
+      touched.current = new Set();
       d.showModal();
     } else if (!open && d.open) {
       d.close();
@@ -157,18 +177,37 @@ export function ItemSheet() {
   }, [open, editing]);
 
   const known = state?.items ?? [];
-  const match = !editing ? known.find((i) => i.name.toLowerCase() === draft.name.trim().toLowerCase()) : undefined;
+  const knownNames = new Set(known.map((i) => norm(i.name)));
+  const suggestions = CATALOG.filter((c) => !knownNames.has(norm(c.name)));
+  const match = !editing ? known.find((i) => norm(i.name) === norm(draft.name)) : undefined;
 
   function set<K extends keyof Draft>(k: K, v: Draft[K]) {
     setDraft((d) => ({ ...d, [k]: v }));
   }
 
+  function pick(k: Field, v: Draft[Field]) {
+    touched.current.add(k);
+    setDraft((d) => ({ ...d, [k]: v }));
+  }
+
   function onName(value: string) {
-    const hit = known.find((i) => i.name.toLowerCase() === value.trim().toLowerCase());
-    setDraft((d) =>
-      hit && !editing ? { ...d, name: value, place: hit.place, unit: hit.unit, min: hit.min, section: hit.section } : { ...d, name: value },
-    );
     if (error) setError("");
+    if (editing) return setDraft((d) => ({ ...d, name: value }));
+    const hit = known.find((i) => norm(i.name) === norm(value));
+    if (hit) return setDraft((d) => ({ ...d, name: value, place: hit.place, unit: hit.unit, min: hit.min, section: hit.section }));
+    const cat = CATALOG_INDEX.get(norm(value));
+    setDraft((d) => {
+      if (!cat) return { ...d, name: value };
+      const t = touched.current;
+      const section = t.has("section") ? d.section : cat.section;
+      return {
+        ...d,
+        name: value,
+        section,
+        unit: t.has("unit") || !(UNITS as readonly string[]).includes(cat.unit) ? d.unit : cat.unit,
+        place: t.has("place") ? d.place : defaultPlaceFor(section),
+      };
+    });
   }
 
   function onSubmit(e: React.FormEvent) {
@@ -205,139 +244,156 @@ export function ItemSheet() {
       onClick={(e) => e.target === e.currentTarget && closeSheet()}
     >
       <form className="sheet-body" onSubmit={onSubmit} noValidate>
-        <div className="sheet-grip" aria-hidden="true" />
-        <h2 id={`${ids}-title`} className="sheet-title">
-          {editing ? editing.name : "O que entrou em casa?"}
-        </h2>
-
-        <div className="field">
-          <label htmlFor={`${ids}-name`}>Nome</label>
-          <input
-            id={`${ids}-name`}
-            className="input"
-            value={draft.name}
-            onChange={(e) => onName(e.target.value)}
-            list={`${ids}-known`}
-            autoComplete="off"
-            enterKeyHint="next"
-            placeholder="Ex.: leite integral"
-            aria-invalid={!!error}
-            aria-describedby={error ? `${ids}-err` : match ? `${ids}-hint` : undefined}
-            autoFocus
-          />
-          <datalist id={`${ids}-known`}>
-            {known.map((i) => (
-              <option key={i.id} value={i.name} />
-            ))}
-          </datalist>
-          {error && (
-            <p className="field-error" id={`${ids}-err`}>
-              {error}
-            </p>
-          )}
-          {match && !error && (
-            <p className="field-hint" id={`${ids}-hint`}>
-              Já tem {fmtQty(match.qty)} {match.unit} em casa. Vou somar.
-            </p>
-          )}
+        <div className="sheet-head">
+          <div className="sheet-grip" aria-hidden="true" />
+          <h2 id={`${ids}-title`} className="sheet-title">
+            {editing ? editing.name : "O que entrou em casa?"}
+          </h2>
         </div>
 
-        <fieldset className="field">
-          <legend>Onde guardar</legend>
-          <div className="segmented">
-            {PLACES.map((p) => (
-              <label key={p.id} className="segment">
-                <input type="radio" name="place" value={p.id} checked={draft.place === p.id} onChange={() => set("place", p.id)} />
-                <span>{p.label}</span>
-              </label>
-            ))}
-          </div>
-        </fieldset>
-
-        <div className="field-row">
+        <div className="sheet-scroll">
           <div className="field">
-            <span className="label" id={`${ids}-qty`}>
-              Quantidade
-            </span>
-            <div className="stepper stepper-lg" role="group" aria-labelledby={`${ids}-qty`}>
-              <button type="button" aria-label="Menos" onClick={() => set("qty", Math.max(0, draft.qty - 1))} disabled={draft.qty <= 0}>
-                <IconMinus />
-              </button>
-              <input
-                className="stepper-value"
-                inputMode="decimal"
-                aria-label="Quantidade"
-                value={draft.qty}
-                onChange={(e) => {
-                  const n = Number(e.target.value.replace(",", "."));
-                  if (!Number.isNaN(n) && n >= 0) set("qty", n);
-                }}
-              />
-              <button type="button" aria-label="Mais" onClick={() => set("qty", draft.qty + 1)}>
-                <IconPlus />
-              </button>
-            </div>
-          </div>
-          <div className="field">
-            <label htmlFor={`${ids}-unit`}>Unidade</label>
-            <select id={`${ids}-unit`} className="input" value={draft.unit} onChange={(e) => set("unit", e.target.value)} disabled={!!match}>
-              {UNITS.map((u) => (
-                <option key={u}>{u}</option>
+            <label htmlFor={`${ids}-name`}>Nome</label>
+            <input
+              id={`${ids}-name`}
+              className="input"
+              value={draft.name}
+              onChange={(e) => onName(e.target.value)}
+              list={`${ids}-known`}
+              autoComplete="off"
+              enterKeyHint="next"
+              placeholder="Ex.: leite integral"
+              aria-invalid={!!error}
+              aria-describedby={error ? `${ids}-err` : match ? `${ids}-hint` : undefined}
+              autoFocus
+            />
+            <datalist id={`${ids}-known`}>
+              {known.map((i) => (
+                <option key={i.id} value={i.name} />
               ))}
-            </select>
-          </div>
-        </div>
-
-        <div className="field">
-          <label htmlFor={`${ids}-exp`}>
-            Validade <span className="optional">opcional</span>
-          </label>
-          <input id={`${ids}-exp`} type="date" className="input" value={draft.expires} onChange={(e) => set("expires", e.target.value)} />
-        </div>
-
-        <details className="more" open={!!editing}>
-          <summary>Aviso de falta e seção do mercado</summary>
-          <div className="field-row">
-            <div className="field">
-              <label htmlFor={`${ids}-min`}>Avisar quando tiver</label>
-              <input
-                id={`${ids}-min`}
-                className="input"
-                type="number"
-                min={0}
-                inputMode="numeric"
-                value={draft.min}
-                onChange={(e) => set("min", Math.max(0, Number(e.target.value)))}
-                aria-describedby={`${ids}-min-hint`}
-              />
-              <p className="field-hint" id={`${ids}-min-hint`}>
-                Ou menos. 0 avisa só quando acabar.
+              {suggestions.map((c) => (
+                <option key={c.slug} value={c.name} />
+              ))}
+            </datalist>
+            {error && (
+              <p className="field-error" id={`${ids}-err`}>
+                {error}
               </p>
+            )}
+            {match && !error && (
+              <p className="field-hint" id={`${ids}-hint`}>
+                Já tem {fmtQty(match.qty)} {match.unit} em casa. Vou somar.
+              </p>
+            )}
+          </div>
+
+          <div className="sheet-group">
+            <div className="field-row field-row-qty">
+              <div className="field">
+                <span className="label" id={`${ids}-qty`}>
+                  Quantidade
+                </span>
+                <div className="stepper stepper-lg" role="group" aria-labelledby={`${ids}-qty`}>
+                  <button type="button" aria-label="Menos" onClick={() => set("qty", Math.max(0, draft.qty - 1))} disabled={draft.qty <= 0}>
+                    <IconMinus size={18} />
+                  </button>
+                  <QtyField value={draft.qty} label="Quantidade" onCommit={(n) => set("qty", n)} />
+                  <button type="button" aria-label="Mais" onClick={() => set("qty", +(draft.qty + 1).toFixed(2))}>
+                    <IconPlus size={18} />
+                  </button>
+                </div>
+              </div>
+              <div className="field">
+                <label htmlFor={`${ids}-unit`}>Unidade</label>
+                <select id={`${ids}-unit`} className="input" value={draft.unit} onChange={(e) => pick("unit", e.target.value)} disabled={!!match}>
+                  {UNITS.map((u) => (
+                    <option key={u}>{u}</option>
+                  ))}
+                </select>
+              </div>
             </div>
-            <div className="field">
-              <label htmlFor={`${ids}-sec`}>Seção</label>
-              <select
-                id={`${ids}-sec`}
-                className="input"
-                value={draft.section}
-                onChange={(e) => {
-                  const section = e.target.value as Section;
-                  setDraft((d) => ({ ...d, section, place: editing || d.name ? d.place : defaultPlaceFor(section) }));
-                }}
-              >
-                {SECTIONS.map((s) => (
-                  <option key={s}>{s}</option>
+
+            <fieldset className="field">
+              <legend>Onde guardar</legend>
+              <div className="places">
+                {PLACES.map((p) => (
+                  <label key={p.id} className="place">
+                    <input type="radio" name={`${ids}-place`} value={p.id} checked={draft.place === p.id} onChange={() => pick("place", p.id)} />
+                    <span>{p.label}</span>
+                  </label>
                 ))}
-              </select>
+              </div>
+            </fieldset>
+          </div>
+
+          <div className="field">
+            <label htmlFor={`${ids}-exp`}>
+              Validade <span className="optional">opcional</span>
+            </label>
+            <div className="date-line">
+              <input id={`${ids}-exp`} type="date" className="input" value={draft.expires} onChange={(e) => set("expires", e.target.value)} />
+              <div className="quick" role="group" aria-label="Validade rápida, a partir de hoje">
+                {QUICK_DATES.map((q) => (
+                  <button key={q.days} type="button" className="quick-btn" onClick={() => set("expires", inDays(q.days))}>
+                    {q.label}
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
-        </details>
+
+          <details className="more" open={!!editing}>
+            <summary>
+              <span>Seção do mercado e aviso de falta</span>
+              <span className="more-meta">
+                {draft.section}
+                {draft.min > 0 && ` · avisa em ${fmtQty(draft.min)}`}
+              </span>
+            </summary>
+            <div className="more-body">
+              <div className="field">
+                <label htmlFor={`${ids}-sec`}>Seção</label>
+                <select
+                  id={`${ids}-sec`}
+                  className="input"
+                  value={draft.section}
+                  onChange={(e) => {
+                    const section = e.target.value as Section;
+                    touched.current.add("section");
+                    setDraft((d) => ({ ...d, section, place: editing || touched.current.has("place") ? d.place : defaultPlaceFor(section) }));
+                  }}
+                >
+                  {SECTIONS.map((s) => (
+                    <option key={s}>{s}</option>
+                  ))}
+                </select>
+              </div>
+              <div className="field">
+                <span className="label" id={`${ids}-min`}>
+                  Avisar quando tiver
+                </span>
+                <div className="min-line">
+                  <div className="stepper stepper-lg" role="group" aria-labelledby={`${ids}-min`}>
+                    <button type="button" aria-label="Menos" onClick={() => set("min", Math.max(0, draft.min - 1))} disabled={draft.min <= 0}>
+                      <IconMinus size={18} />
+                    </button>
+                    <QtyField value={draft.min} label="Avisar quando tiver" onCommit={(n) => set("min", n)} />
+                    <button type="button" aria-label="Mais" onClick={() => set("min", +(draft.min + 1).toFixed(2))}>
+                      <IconPlus size={18} />
+                    </button>
+                  </div>
+                  <p className="field-hint">{draft.min > 0 ? "ou menos. Aí entra na lista." : "0 avisa só quando acabar."}</p>
+                </div>
+              </div>
+            </div>
+          </details>
+        </div>
 
         <div className="sheet-actions">
           {editing && (
             <button
               type="button"
-              className="btn btn-quiet btn-danger"
+              className="btn btn-quiet btn-danger sheet-delete"
               onClick={() => {
                 removeItem(editing.id);
                 closeSheet();
@@ -359,9 +415,7 @@ export function ItemSheet() {
   );
 }
 
-export function fmtQty(n: number) {
-  return Number.isInteger(n) ? String(n) : n.toLocaleString("pt-BR", { maximumFractionDigits: 2 });
-}
+export { fmtQty };
 
 export function Skeleton({ rows = 6 }: { rows?: number }) {
   return (
