@@ -1,0 +1,539 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-27T18:05:56.613105+00:00",
+  "title": "Design System: Tulha",
+  "extensions": {
+    "colorMeta": {
+      "enamel-blue": {
+        "role": "primary",
+        "displayName": "Azul-Esmalte",
+        "canonical": "oklch(0.42 0.14 264)",
+        "tonalRamp": [
+          "oklch(0.15 0.047 264)",
+          "oklch(0.27 0.075 264)",
+          "oklch(0.38 0.1 264)",
+          "oklch(0.5 0.128 264)",
+          "oklch(0.62 0.124 264)",
+          "oklch(0.74 0.096 264)",
+          "oklch(0.86 0.068 264)",
+          "oklch(0.95 0.047 264)"
+        ]
+      },
+      "enamel-rim": {
+        "role": "primary",
+        "displayName": "Borda de Esmalte",
+        "canonical": "oklch(0.33 0.11 264)",
+        "tonalRamp": [
+          "oklch(0.15 0.047 264)",
+          "oklch(0.27 0.075 264)",
+          "oklch(0.38 0.1 264)",
+          "oklch(0.5 0.128 264)",
+          "oklch(0.62 0.124 264)",
+          "oklch(0.74 0.096 264)",
+          "oklch(0.86 0.068 264)",
+          "oklch(0.95 0.047 264)"
+        ]
+      },
+      "enamel-night": {
+        "role": "primary",
+        "displayName": "Esmalte Noturno",
+        "canonical": "oklch(0.27 0.08 264)",
+        "tonalRamp": [
+          "oklch(0.15 0.047 264)",
+          "oklch(0.27 0.075 264)",
+          "oklch(0.38 0.1 264)",
+          "oklch(0.5 0.128 264)",
+          "oklch(0.62 0.124 264)",
+          "oklch(0.74 0.096 264)",
+          "oklch(0.86 0.068 264)",
+          "oklch(0.95 0.047 264)"
+        ]
+      },
+      "enamel-bright": {
+        "role": "primary",
+        "displayName": "Esmalte Vivo",
+        "canonical": "oklch(0.5 0.15 264)",
+        "tonalRamp": [
+          "oklch(0.15 0.047 264)",
+          "oklch(0.27 0.075 264)",
+          "oklch(0.38 0.1 264)",
+          "oklch(0.5 0.128 264)",
+          "oklch(0.62 0.124 264)",
+          "oklch(0.74 0.096 264)",
+          "oklch(0.86 0.068 264)",
+          "oklch(0.95 0.047 264)"
+        ]
+      },
+      "enamel-haze": {
+        "role": "primary",
+        "displayName": "Névoa de Esmalte",
+        "canonical": "oklch(0.88 0.04 264)",
+        "tonalRamp": [
+          "oklch(0.15 0.047 264)",
+          "oklch(0.27 0.075 264)",
+          "oklch(0.38 0.1 264)",
+          "oklch(0.5 0.128 264)",
+          "oklch(0.62 0.124 264)",
+          "oklch(0.74 0.096 264)",
+          "oklch(0.86 0.068 264)",
+          "oklch(0.95 0.047 264)"
+        ]
+      },
+      "enamel-mist": {
+        "role": "primary",
+        "displayName": "Bruma de Esmalte",
+        "canonical": "oklch(0.94 0.02 264)",
+        "tonalRamp": [
+          "oklch(0.15 0.047 264)",
+          "oklch(0.27 0.075 264)",
+          "oklch(0.38 0.1 264)",
+          "oklch(0.5 0.128 264)",
+          "oklch(0.62 0.124 264)",
+          "oklch(0.74 0.096 264)",
+          "oklch(0.86 0.068 264)",
+          "oklch(0.95 0.047 264)"
+        ]
+      },
+      "label-paper": {
+        "role": "neutral",
+        "displayName": "Papel de Etiqueta",
+        "canonical": "oklch(0.985 0.008 92)",
+        "tonalRamp": [
+          "oklch(0.15 0.007 90)",
+          "oklch(0.27 0.011 90)",
+          "oklch(0.38 0.014 90)",
+          "oklch(0.5 0.018 90)",
+          "oklch(0.62 0.018 90)",
+          "oklch(0.74 0.014 90)",
+          "oklch(0.86 0.01 90)",
+          "oklch(0.95 0.007 90)"
+        ]
+      },
+      "kitchen-cream": {
+        "role": "neutral",
+        "displayName": "Creme de Cozinha",
+        "canonical": "oklch(0.965 0.012 92)",
+        "tonalRamp": [
+          "oklch(0.15 0.007 90)",
+          "oklch(0.27 0.011 90)",
+          "oklch(0.38 0.014 90)",
+          "oklch(0.5 0.018 90)",
+          "oklch(0.62 0.018 90)",
+          "oklch(0.74 0.014 90)",
+          "oklch(0.86 0.01 90)",
+          "oklch(0.95 0.007 90)"
+        ]
+      },
+      "folded-paper": {
+        "role": "neutral",
+        "displayName": "Papel Dobrado",
+        "canonical": "oklch(0.93 0.018 90)",
+        "tonalRamp": [
+          "oklch(0.15 0.007 90)",
+          "oklch(0.27 0.011 90)",
+          "oklch(0.38 0.014 90)",
+          "oklch(0.5 0.018 90)",
+          "oklch(0.62 0.018 90)",
+          "oklch(0.74 0.014 90)",
+          "oklch(0.86 0.01 90)",
+          "oklch(0.95 0.007 90)"
+        ]
+      },
+      "pencil-line": {
+        "role": "neutral",
+        "displayName": "Traço de Lápis",
+        "canonical": "oklch(0.86 0.022 88)",
+        "tonalRamp": [
+          "oklch(0.15 0.007 90)",
+          "oklch(0.27 0.011 90)",
+          "oklch(0.38 0.014 90)",
+          "oklch(0.5 0.018 90)",
+          "oklch(0.62 0.018 90)",
+          "oklch(0.74 0.014 90)",
+          "oklch(0.86 0.01 90)",
+          "oklch(0.95 0.007 90)"
+        ]
+      },
+      "recipe-ink": {
+        "role": "neutral",
+        "displayName": "Tinta de Receita",
+        "canonical": "oklch(0.24 0.04 264)",
+        "tonalRamp": [
+          "oklch(0.15 0.013 264)",
+          "oklch(0.27 0.021 264)",
+          "oklch(0.38 0.029 264)",
+          "oklch(0.5 0.037 264)",
+          "oklch(0.62 0.035 264)",
+          "oklch(0.74 0.027 264)",
+          "oklch(0.86 0.019 264)",
+          "oklch(0.95 0.013 264)"
+        ]
+      },
+      "faded-ink": {
+        "role": "neutral",
+        "displayName": "Tinta Desbotada",
+        "canonical": "oklch(0.38 0.035 264)",
+        "tonalRamp": [
+          "oklch(0.15 0.013 264)",
+          "oklch(0.27 0.021 264)",
+          "oklch(0.38 0.029 264)",
+          "oklch(0.5 0.037 264)",
+          "oklch(0.62 0.035 264)",
+          "oklch(0.74 0.027 264)",
+          "oklch(0.86 0.019 264)",
+          "oklch(0.95 0.013 264)"
+        ]
+      },
+      "pencil-gray": {
+        "role": "neutral",
+        "displayName": "Cinza de Lápis",
+        "canonical": "oklch(0.5 0.025 264)",
+        "tonalRamp": [
+          "oklch(0.15 0.013 264)",
+          "oklch(0.27 0.021 264)",
+          "oklch(0.38 0.029 264)",
+          "oklch(0.5 0.037 264)",
+          "oklch(0.62 0.035 264)",
+          "oklch(0.74 0.027 264)",
+          "oklch(0.86 0.019 264)",
+          "oklch(0.95 0.013 264)"
+        ]
+      },
+      "mustard": {
+        "role": "secondary",
+        "displayName": "Mostarda",
+        "canonical": "oklch(0.82 0.14 82)",
+        "tonalRamp": [
+          "oklch(0.15 0.047 82)",
+          "oklch(0.27 0.075 82)",
+          "oklch(0.38 0.1 82)",
+          "oklch(0.5 0.128 82)",
+          "oklch(0.62 0.124 82)",
+          "oklch(0.74 0.096 82)",
+          "oklch(0.86 0.068 82)",
+          "oklch(0.95 0.047 82)"
+        ]
+      },
+      "mustard-deep": {
+        "role": "secondary",
+        "displayName": "Mostarda Escura",
+        "canonical": "oklch(0.6 0.13 70)",
+        "tonalRamp": [
+          "oklch(0.15 0.047 82)",
+          "oklch(0.27 0.075 82)",
+          "oklch(0.38 0.1 82)",
+          "oklch(0.5 0.128 82)",
+          "oklch(0.62 0.124 82)",
+          "oklch(0.74 0.096 82)",
+          "oklch(0.86 0.068 82)",
+          "oklch(0.95 0.047 82)"
+        ]
+      },
+      "mustard-wash": {
+        "role": "secondary",
+        "displayName": "Lavado de Mostarda",
+        "canonical": "oklch(0.95 0.05 88)",
+        "tonalRamp": [
+          "oklch(0.15 0.047 82)",
+          "oklch(0.27 0.075 82)",
+          "oklch(0.38 0.1 82)",
+          "oklch(0.5 0.128 82)",
+          "oklch(0.62 0.124 82)",
+          "oklch(0.74 0.096 82)",
+          "oklch(0.86 0.068 82)",
+          "oklch(0.95 0.047 82)"
+        ]
+      },
+      "brick": {
+        "role": "tertiary",
+        "displayName": "Tijolo",
+        "canonical": "oklch(0.5 0.16 32)",
+        "tonalRamp": [
+          "oklch(0.15 0.053 32)",
+          "oklch(0.27 0.085 32)",
+          "oklch(0.38 0.115 32)",
+          "oklch(0.5 0.147 32)",
+          "oklch(0.62 0.141 32)",
+          "oklch(0.74 0.109 32)",
+          "oklch(0.86 0.077 32)",
+          "oklch(0.95 0.053 32)"
+        ]
+      },
+      "brick-wash": {
+        "role": "tertiary",
+        "displayName": "Lavado de Tijolo",
+        "canonical": "oklch(0.95 0.03 32)",
+        "tonalRamp": [
+          "oklch(0.15 0.053 32)",
+          "oklch(0.27 0.085 32)",
+          "oklch(0.38 0.115 32)",
+          "oklch(0.5 0.147 32)",
+          "oklch(0.62 0.141 32)",
+          "oklch(0.74 0.109 32)",
+          "oklch(0.86 0.077 32)",
+          "oklch(0.95 0.053 32)"
+        ]
+      },
+      "illustration-red": {
+        "role": "tertiary",
+        "displayName": "Vermelho de Maçã",
+        "canonical": "oklch(0.63 0.16 32)",
+        "tonalRamp": [
+          "oklch(0.15 0.056 32)",
+          "oklch(0.27 0.088 32)",
+          "oklch(0.38 0.12 32)",
+          "oklch(0.5 0.152 32)",
+          "oklch(0.62 0.16 32)",
+          "oklch(0.74 0.136 32)",
+          "oklch(0.86 0.088 32)",
+          "oklch(0.95 0.048 32)"
+        ]
+      },
+      "illustration-leaf": {
+        "role": "tertiary",
+        "displayName": "Folha",
+        "canonical": "oklch(0.72 0.1 140)",
+        "tonalRamp": [
+          "oklch(0.15 0.035 140)",
+          "oklch(0.27 0.055 140)",
+          "oklch(0.38 0.075 140)",
+          "oklch(0.5 0.095 140)",
+          "oklch(0.62 0.1 140)",
+          "oklch(0.74 0.085 140)",
+          "oklch(0.86 0.055 140)",
+          "oklch(0.95 0.03 140)"
+        ]
+      },
+      "illustration-bread": {
+        "role": "tertiary",
+        "displayName": "Casca de Pão",
+        "canonical": "oklch(0.78 0.1 72)",
+        "tonalRamp": [
+          "oklch(0.15 0.035 72)",
+          "oklch(0.27 0.055 72)",
+          "oklch(0.38 0.075 72)",
+          "oklch(0.5 0.095 72)",
+          "oklch(0.62 0.1 72)",
+          "oklch(0.74 0.085 72)",
+          "oklch(0.86 0.055 72)",
+          "oklch(0.95 0.03 72)"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Título da página no cabeçalho, um por tela."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Nome da prateleira e título de estado vazio."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Nome do item e rótulos de botão."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Texto corrido."
+      },
+      "body-small": {
+        "displayName": "Body small",
+        "purpose": "Metadados da linha e resumo do cabeçalho."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Cabeçalhos temporais e de seção, em caixa alta."
+      },
+      "caption": {
+        "displayName": "Caption",
+        "purpose": "Rótulos da navegação, contadores, dicas."
+      }
+    },
+    "shadows": [
+      {
+        "name": "enamel-rim",
+        "value": "inset 0 -3px 0 var(--enamel-800)",
+        "purpose": "Borda sólida do botão primário e do Adicionar da barra lateral (2px no ícone da marca)."
+      },
+      {
+        "name": "sheet",
+        "value": "0 -8px 40px oklch(0.24 0.04 264 / 0.18)",
+        "purpose": "Gaveta de adicionar ou editar."
+      },
+      {
+        "name": "toast",
+        "value": "0 8px 24px oklch(0.24 0.04 264 / 0.25)",
+        "purpose": "Aviso com Desfazer."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.25, 1, 0.5, 1)",
+        "purpose": "Padrão para mudanças de estado (120ms a 200ms)."
+      },
+      {
+        "name": "ease-expo",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Entrada da gaveta e do aviso (260ms a 320ms)."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "sm",
+        "value": "640px"
+      },
+      {
+        "name": "md",
+        "value": "760px"
+      },
+      {
+        "name": "lg",
+        "value": "960px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Botão primário",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Ação principal da tela: Guardar, Salvar, Guardar na despensa.",
+      "html": "<button class=\"ds-btn-primary\">Guardar</button>",
+      "css": ".ds-btn-primary{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 24px;border:0;border-radius:999px;background:var(--enamel-700);color:var(--paper-50);font:700 1.0625rem var(--font-ui);box-shadow:inset 0 -3px 0 var(--enamel-800);cursor:pointer;transition:background-color 150ms cubic-bezier(.25,1,.5,1),transform 120ms cubic-bezier(.25,1,.5,1)}.ds-btn-primary:hover{background:var(--enamel-600)}.ds-btn-primary:active{transform:scale(.97)}.ds-btn-primary:focus-visible{outline:3px solid var(--enamel-600);outline-offset:2px}"
+    },
+    {
+      "name": "Botão secundário",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Ações de apoio numa linha: Usei 1, Usei tudo.",
+      "html": "<button class=\"ds-btn-secondary\">Usei 1</button>",
+      "css": ".ds-btn-secondary{min-height:44px;padding:0 16px;border:0;border-radius:999px;background:var(--enamel-100);color:var(--enamel-800);font:700 .9375rem var(--font-ui);cursor:pointer;transition:background-color 150ms cubic-bezier(.25,1,.5,1),transform 120ms}.ds-btn-secondary:hover{background:var(--enamel-200)}.ds-btn-secondary:active{transform:scale(.97)}.ds-btn-secondary:focus-visible{outline:3px solid var(--enamel-600);outline-offset:2px}"
+    },
+    {
+      "name": "Chip de lugar",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Filtro de escolha única por lugar, com contador.",
+      "html": "<div class=\"ds-chips\"><button class=\"ds-chip\" aria-checked=\"true\" role=\"radio\">Tudo <span>16</span></button><button class=\"ds-chip\" role=\"radio\" aria-checked=\"false\">Geladeira <span>6</span></button></div>",
+      "css": ".ds-chips{display:flex;gap:8px}.ds-chip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--paper-300);background:var(--paper-50);color:var(--ink-700);font:600 1.0625rem var(--font-ui);cursor:pointer;transition:background-color 150ms,color 150ms}.ds-chip span{font-size:.8125rem;opacity:.75}.ds-chip[aria-checked=true]{background:var(--enamel-700);border-color:var(--enamel-700);color:var(--paper-50)}.ds-chip:focus-visible{outline:3px solid var(--enamel-600);outline-offset:2px}"
+    },
+    {
+      "name": "Stepper",
+      "kind": "custom",
+      "refersTo": "stepper",
+      "description": "Controle de quantidade da linha; o menos é 'usar 1'.",
+      "html": "<div class=\"ds-stepper\" role=\"group\" aria-label=\"Quantidade de arroz\"><button aria-label=\"Usar 1\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\"><path d=\"M5 12h14\"/></svg></button><output>2 <small>pct</small></output><button aria-label=\"Mais 1\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\"><path d=\"M12 5v14M5 12h14\"/></svg></button></div>",
+      "css": ".ds-stepper{display:inline-flex;align-items:center;border-radius:999px;background:var(--paper-200);font-family:var(--font-ui)}.ds-stepper button{display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:50%;background:none;color:var(--enamel-700);cursor:pointer;transition:background-color 120ms,transform 120ms}.ds-stepper button:hover{background:var(--enamel-100)}.ds-stepper button:active{transform:scale(.9)}.ds-stepper button:focus-visible{outline:3px solid var(--enamel-600);outline-offset:2px}.ds-stepper output{min-width:3.5ch;text-align:center;font-weight:700;font-variant-numeric:tabular-nums;color:var(--ink-900)}.ds-stepper small{font-size:.8125rem;color:var(--ink-700)}"
+    },
+    {
+      "name": "Campo de texto",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Campo com rótulo visível acima.",
+      "html": "<div class=\"ds-field\"><label for=\"ds-n\">Nome</label><input id=\"ds-n\" class=\"ds-input\" placeholder=\"Ex.: leite integral\"></div>",
+      "css": ".ds-field{display:grid;gap:6px;font-family:var(--font-ui)}.ds-field label{font-weight:700;font-size:.9375rem;color:var(--ink-900)}.ds-input{min-height:48px;padding:0 12px;border-radius:10px;border:1.5px solid var(--paper-300);background:var(--paper-50);color:var(--ink-900);font:1.0625rem var(--font-ui)}.ds-input::placeholder{color:var(--ink-500)}.ds-input:focus-visible{outline:3px solid var(--enamel-600);outline-offset:1px;border-color:var(--enamel-700)}"
+    },
+    {
+      "name": "Linha da despensa",
+      "kind": "custom",
+      "refersTo": "thumb",
+      "description": "Miniatura da seção, nome, colunas de Validade e Estoque e stepper; vira linha empilhada no celular.",
+      "html": "<ul class=\"ds-rows\"><li class=\"ds-row\"><span class=\"ds-thumb\"><svg viewBox=\"0 0 40 40\" width=\"32\" height=\"32\"><path d=\"M12 17h16v16.5H12Z\" fill=\"oklch(.985 .008 92)\" stroke=\"oklch(.27 .08 264)\" stroke-width=\"1.75\"/><path d=\"M12 17l3-6.5h10l3 6.5Z\" fill=\"oklch(.42 .14 264)\" stroke=\"oklch(.27 .08 264)\" stroke-width=\"1.75\"/></svg></span><span class=\"ds-main\"><b>Iogurte natural</b><small>Laticínios</small></span><span class=\"ds-cell\"><i>Validade</i><em class=\"ds-soon\">vence amanhã</em></span><span class=\"ds-cell\"><i>Estoque</i>Acabando <span class=\"ds-tag\">na lista</span></span><span class=\"ds-qty\">2 <small>pote</small></span></li></ul>",
+      "css": ".ds-rows{list-style:none;margin:0;padding:0;font-family:var(--font-ui);color:var(--ink-900)}.ds-row{display:grid;grid-template-columns:auto minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr) auto;align-items:center;column-gap:24px;min-height:76px;border-bottom:1px solid var(--paper-200)}.ds-thumb{display:grid;place-items:center;width:48px;height:48px;border-radius:12px;background:var(--paper-100);border:1px solid var(--paper-200)}.ds-main{display:grid;gap:2px}.ds-main b{font-weight:600}.ds-main small{font-size:.9375rem;color:var(--ink-500)}.ds-cell{display:grid;gap:2px;padding-left:24px;border-left:1px solid var(--paper-200);font-size:.9375rem}.ds-cell i{font-style:normal;font-size:.8125rem;font-weight:600;color:var(--ink-500)}.ds-soon{font-style:normal;font-weight:600;color:var(--mustard-600)}.ds-tag{margin-left:6px;padding:0 8px;border-radius:999px;background:var(--enamel-100);color:var(--enamel-800);font-size:.8125rem;font-weight:700}.ds-qty{padding:10px 16px;border-radius:999px;background:var(--paper-200);font-weight:700;font-variant-numeric:tabular-nums}.ds-qty small{font-size:.8125rem;color:var(--ink-700)}"
+    },
+    {
+      "name": "Faixa de resumo",
+      "kind": "custom",
+      "refersTo": "stats-strip",
+      "description": "Quatro números clicáveis em Creme de Cozinha, separados por divisórias finas.",
+      "html": "<ul class=\"ds-stats\"><li><span>Em casa</span><b>14 <small>itens</small></b></li><li><a href=\"#\"><span>Vencem em 7 dias</span><b class=\"ds-soon\">5 <small>itens</small></b></a></li><li><a href=\"#\"><span>Acabando ou acabou</span><b>3 <small>itens</small></b></a></li><li><a href=\"#\"><span>Na lista</span><b>4 <small>itens</small></b></a></li></ul>",
+      "css": ".ds-stats{list-style:none;margin:0;padding:8px 0;display:grid;grid-auto-flow:column;grid-auto-columns:minmax(148px,1fr);background:var(--paper-100);border-block:1px solid var(--paper-200);font-family:var(--font-ui);color:var(--ink-900)}.ds-stats li{padding:8px 20px}.ds-stats li+li{border-left:1px solid var(--paper-300)}.ds-stats a{color:inherit;text-decoration:none}.ds-stats a:hover span{color:var(--enamel-700);text-decoration:underline}.ds-stats span{display:block;font-size:.9375rem;color:var(--ink-700)}.ds-stats b{font-size:1.375rem;font-variant-numeric:tabular-nums}.ds-stats small{font-size:.8125rem;color:var(--ink-700)}.ds-stats .ds-soon{color:var(--mustard-600)}"
+    },
+    {
+      "name": "Navegação inferior",
+      "kind": "nav",
+      "refersTo": "nav-bar",
+      "description": "Barra fixa do celular com Adicionar em destaque.",
+      "html": "<nav class=\"ds-nav\"><a aria-current=\"page\"><span>▤</span>Despensa</a><a>Vence logo</a><button class=\"ds-add\">+</button><a>Lista</a></nav>",
+      "css": ".ds-nav{display:grid;grid-template-columns:repeat(4,1fr);align-items:center;height:72px;background:var(--enamel-800);color:var(--enamel-200);font:600 .8125rem var(--font-ui);text-align:center}.ds-nav a{cursor:pointer}.ds-nav a[aria-current=page]{color:var(--paper-50)}.ds-nav a span{display:none}.ds-nav a:hover{color:var(--paper-50)}.ds-add{justify-self:center;width:44px;height:44px;margin-top:-22px;border:0;border-radius:50%;background:var(--mustard-400);color:var(--enamel-900);font-size:1.5rem;box-shadow:0 0 0 5px var(--enamel-800);cursor:pointer}.ds-add:focus-visible{outline:3px solid var(--paper-50);outline-offset:6px}"
+    },
+    {
+      "name": "Barra lateral",
+      "kind": "nav",
+      "refersTo": "nav-sidebar",
+      "description": "Navegação do desktop: clara, com Adicionar em azul e item ativo em Bruma de Esmalte.",
+      "html": "<nav class=\"ds-side\"><strong>Tulha</strong><button>+ Adicionar</button><a aria-current=\"page\">Despensa</a><a>Vence logo <span class=\"ds-b ds-b-soon\">5</span></a><a>Lista <span class=\"ds-b\">4</span></a></nav>",
+      "css": ".ds-side{display:flex;flex-direction:column;gap:2px;width:256px;padding:24px 12px;background:var(--paper-100);border-right:1px solid var(--paper-200);font:400 1.0625rem var(--font-ui);color:var(--ink-700)}.ds-side strong{font:400 1.625rem var(--font-title);color:var(--enamel-700);padding:0 8px 24px}.ds-side button{min-height:44px;margin-bottom:16px;border:0;border-radius:10px;background:var(--enamel-700);color:var(--paper-50);font:700 1.0625rem var(--font-ui);text-align:left;padding:0 12px;box-shadow:inset 0 -3px 0 var(--enamel-800);cursor:pointer}.ds-side a{display:flex;align-items:center;min-height:44px;padding:0 12px;border-radius:10px;cursor:pointer}.ds-side a:hover:not([aria-current]){background:var(--paper-200);color:var(--ink-900)}.ds-side a[aria-current=page]{background:var(--enamel-100);color:var(--enamel-800);font-weight:700}.ds-b{margin-left:auto;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:var(--enamel-100);color:var(--enamel-800);font-size:.75rem;font-weight:700;line-height:20px;text-align:center}.ds-b-soon{background:var(--mustard-400);color:var(--enamel-900)}"
+    }
+  ],
+  "narrative": {
+    "northStar": "O Caderno da Cozinha",
+    "overview": "O Tulha é o caderno que fica pendurado ao lado da geladeira: papel creme, títulos escritos com capricho, cada pote com sua etiqueta, e a capa num azul de esmalte de panela de ágata, com as pintinhas brancas e a borda escura. A página é calma e legível de pé, com uma mão; a capa é o que dá identidade e calor. O app é *\"caseiro, calmo, afetuoso\"* (PRODUCT.md), adulto o bastante para um casal usar todo dia, com um toque lúdico que vem de ilustração e forma, nunca de enfeite.\n\nA cor é firme na marca e contida no miolo: o azul-esmalte escreve os títulos, segura a ação principal, marca o estado ativo e veste a barra do celular; o resto é papel claro. A estrutura é de painel arrumado: barra lateral clara no desktop, faixa de resumo com quatro números que levam a uma ação e linhas de item com a miniatura desenhada da seção do mercado e colunas de Validade e Estoque. Itens são linhas separadas por traço fino, não cartões. A densidade é confortável: cada linha tem pelo menos 64px de altura (76px no desktop) e todo controle tem alvo de 44px ou mais. O movimento é responsivo e curto (120ms a 320ms, ease-out exponencial), só para mudança de estado; nada coreografado.\n\nO sistema rejeita, nominalmente: a **planilha ou ERP de almoxarifado** (tabela cinza densa, códigos, colunas de \"qtd\"), **emojis como identidade visual**, o **dashboard SaaS com métricas em destaque** e o **app de mercado ou delivery** com banners e urgência.",
+    "keyCharacteristics": [
+      "Página em Papel de Etiqueta; superfícies de apoio (barra lateral, faixa de resumo, miniaturas) em Creme de Cozinha.",
+      "Títulos em serifa caseira (Young Serif); todo o resto em Atkinson Hyperlegible Next.",
+      "Linhas com miniatura da seção do mercado e, a partir de 760px, colunas de Validade e Estoque com divisórias finas.",
+      "Faixa de resumo com quatro números clicáveis, sem gradiente nem número gigante.",
+      "Mostarda só para \"vence logo\" e para o Adicionar do celular; tijolo só para \"já venceu\".",
+      "Celular primeiro: navegação inferior azul com Adicionar em destaque; no desktop, barra lateral clara a partir de 960px.",
+      "Ilustrações próprias de utensílios esmaltados nos estados vazios e nas miniaturas."
+    ],
+    "rules": [
+      {
+        "name": "The Capa e Miolo Rule",
+        "body": "O azul é a capa: títulos, ação principal, estado ativo, marca e a barra do celular. O papel é o miolo. Linhas de item, faixa de resumo e cabeçalho nunca recebem fundo azul.",
+        "section": "colors"
+      },
+      {
+        "name": "The Relógio Rule",
+        "body": "Mostarda e tijolo falam de tempo e de perigo. Mostarda = vence logo; tijolo = já venceu ou destrutivo. Usá-los como decoração é proibido.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tinta Tingida Rule",
+        "body": "Nenhum neutro é cinza puro e nada é `#000` ou `#fff`. Toda tinta puxa para o azul (hue 264); todo papel puxa para o creme (hue 88 a 92).",
+        "section": "colors"
+      },
+      {
+        "name": "The Serifa Só no Título Rule",
+        "body": "Young Serif aparece só em títulos de página, prateleira, estado vazio, gaveta e na marca. Nunca em botão, rótulo, número ou campo.",
+        "section": "typography"
+      },
+      {
+        "name": "The Número Alinhado Rule",
+        "body": "Quantidades e contadores usam `font-variant-numeric: tabular-nums`, para os steppers não pularem de largura.",
+        "section": "typography"
+      },
+      {
+        "name": "The Borda Não Sombra Rule",
+        "body": "Elemento parado na página ganha borda sólida, nunca sombra difusa. Se dá para ver uma sombra borrada sob uma linha ou um chip, está errado.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do manter o azul-esmalte firme onde ele significa algo: títulos, ação principal, estado ativo, marca e a barra do celular.",
+      "Do separar itens com traço de 1px em Papel Dobrado e as colunas de dado com divisória de 1px.",
+      "Do começar cada linha de item com a miniatura desenhada da seção, nunca com emoji ou foto.",
+      "Do dar a todo controle tocável no mínimo 44×44px; linhas de item com no mínimo 64px de altura.",
+      "Do sinalizar validade com ícone e texto juntos (\"vence amanhã\", \"venceu ontem\"), nunca só com cor.",
+      "Do usar Desfazer no aviso em vez de diálogo de confirmação para baixa, exclusão e \"joguei fora\".",
+      "Do usar ilustrações de utensílios esmaltados (pote, panela, cesta) nos estados vazios, sempre com uma ação clara.",
+      "Do escrever como alguém da casa: \"O iogurte vence quinta\", \"Acabou o café. Está na lista.\"",
+      "Do respeitar `prefers-reduced-motion` e manter as transições entre 120ms e 320ms com ease-out exponencial."
+    ],
+    "donts": [
+      "Don't parecer planilha ou ERP de almoxarifado: nada de \"tabela cinza densa, códigos, colunas de 'qtd', cara de sistema de estoque\". A linha da despensa tem só duas colunas de dado (Validade e Estoque), escritas em português da casa.",
+      "Don't usar emojis como identidade visual. \"O lado fofo vem de ilustração e forma, nunca de emoji espalhado na interface.\"",
+      "Don't montar dashboard SaaS com métricas em destaque: número gigante com rótulo pequeno e gradiente é proibido. A faixa de resumo usa números de 1.375rem, e cada um leva a uma ação.",
+      "Don't imitar app de mercado ou delivery: verde-limão, banners de oferta, contagem regressiva, urgência vermelha.",
+      "Don't colocar itens em cartões, nem em grade de cartões iguais. Cartão dentro de cartão é proibido.",
+      "Don't usar borda lateral colorida (`border-left` ou `border-right` maior que 1px) como acento em linha, aviso ou alerta.",
+      "Don't usar sombra difusa em elementos parados; a profundidade é borda de esmalte.",
+      "Don't usar Young Serif em botões, rótulos, números ou campos.",
+      "Don't usar mostarda ou tijolo como decoração; os dois falam só de tempo e de perigo.",
+      "Don't usar texto em gradiente, glassmorphism ou `#000` e `#fff`."
+    ]
+  }
+}
