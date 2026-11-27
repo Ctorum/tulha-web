@@ -248,11 +248,12 @@ function useStore() {
       const item = stateRef.current?.items.find((i) => i.id === id);
       if (!item || !Number.isFinite(qty) || qty < 0 || qty === item.qty) return;
       const message = qty === 0 ? `Acabou: ${item.name.toLowerCase()}. Está na lista.` : undefined;
+      const eventId = qty < item.qty ? logEvent(item, "used", +(item.qty - qty).toFixed(2)) : undefined;
       commit((st) => {
         const items = st.items.map((i) => (i.id === id ? { ...i, qty } : i));
         const next = items.find((i) => i.id === id)!;
         return { items, list: qty < item.qty ? ensureListed(st.list, next) : st.list };
-      }, message);
+      }, message, eventId);
     },
     [commit],
   );
