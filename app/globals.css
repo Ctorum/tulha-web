@@ -1753,7 +1753,7 @@ input[list]::-webkit-calendar-picker-indicator {
 
 .band-head,
 .storage-notice {
-  padding-right: calc(var(--tap) + var(--s-2));
+  padding-right: calc(var(--tap) + var(--s-3) * 2);
 }
 
 .theme-toggle {

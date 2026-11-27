@@ -3,7 +3,10 @@
 
 import { PLACES, SECTIONS, type Item, type ListEntry, type Place, type Section } from "./pantry";
 
-export const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8081").replace(/\/+$/, "");
+// Sem env: a API fica no mesmo host em que a página foi aberta (localhost ou IP da rede de casa), porta 8081.
+export const API_URL = (
+  process.env.NEXT_PUBLIC_API_URL ?? (typeof window === "undefined" ? "http://localhost:8081" : `http://${window.location.hostname}:8081`)
+).replace(/\/+$/, "");
 
 /** status 0 = sem resposta (offline, DNS, timeout, CORS). */
 export class ApiError extends Error {
