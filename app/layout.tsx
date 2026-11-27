@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Atkinson_Hyperlegible_Next, Young_Serif } from "next/font/google";
 import { PantryProvider } from "@/lib/pantry";
 import { ItemSheet, Nav, StorageNotice, Toast } from "@/components/shell";
-import { themeScript } from "@/components/theme-toggle";
+import { ThemeToggle, themeScript } from "@/components/theme-toggle";
 import "./globals.css";
 
 const body = Atkinson_Hyperlegible_Next({
@@ -40,6 +40,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             Pular para o conteúdo
           </a>
           <div className="app">
+            <ThemeToggle />
             <Nav />
             <main id="conteudo" className="main">
               <StorageNotice />

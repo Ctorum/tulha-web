@@ -17,7 +17,6 @@ import {
 } from "@/lib/pantry";
 import { CATALOG, type CatalogItem } from "@/lib/catalog";
 import { QtyField, fmtQty } from "./qty-field";
-import { ThemeToggle } from "./theme-toggle";
 import { IconAlert, IconBars, IconClock, IconList, IconMinus, IconPlus, IconShelf, IconTrash } from "./icons";
 
 const LINKS = [
@@ -66,7 +65,6 @@ export function Nav() {
           </button>
         </li>
       </ul>
-      <ThemeToggle />
     </nav>
   );
 }

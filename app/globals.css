@@ -1678,6 +1678,7 @@ input[list]::-webkit-calendar-picker-indicator {
   .stats-list,
   .page {
     max-width: 1120px;
+    margin-inline: auto;
   }
 
   .toast-region {
@@ -1745,11 +1746,21 @@ input[list]::-webkit-calendar-picker-indicator {
 }
 
 /* ───────── Tema ───────── */
+/* Abaixo de 960px rola junto com a página (no topo, à direita do título); a partir daí fica no rodapé da barra lateral. */
+.app {
+  position: relative;
+}
+
+.band-head,
+.storage-notice {
+  padding-right: calc(var(--tap) + var(--s-2));
+}
+
 .theme-toggle {
-  position: fixed;
+  position: absolute;
   top: calc(env(safe-area-inset-top) + var(--s-3));
   right: var(--s-3);
-  z-index: var(--z-nav);
+  z-index: 1;
   display: grid;
   place-items: center;
   width: var(--tap);
@@ -1778,13 +1789,25 @@ input[list]::-webkit-calendar-picker-indicator {
 }
 
 @media (min-width: 960px) {
+  .band-head {
+    padding-right: 0;
+  }
+
+  .storage-notice {
+    padding-right: var(--gutter);
+  }
+
   .theme-toggle {
-    position: static;
-    margin-top: auto;
+    position: fixed;
+    top: auto;
+    right: auto;
+    left: var(--s-3);
+    bottom: var(--s-5);
+    width: calc(256px - 2 * var(--s-3));
+    z-index: calc(var(--z-nav) + 1);
     display: flex;
     justify-content: flex-start;
     gap: var(--s-3);
-    width: 100%;
     padding: 0 var(--s-3);
     border-radius: var(--radius-sm);
     border-color: transparent;
