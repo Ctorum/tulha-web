@@ -9,7 +9,7 @@ import {
   UNITS,
   daysUntil,
   defaultPlaceFor,
-  uid,
+  newItemId,
   usePantry,
   type Item,
   type Place,
@@ -91,12 +91,29 @@ export function Toast() {
 }
 
 export function StorageNotice() {
-  const { storageOk } = usePantry();
-  if (storageOk) return null;
+  const { storageOk, offline, state, retry } = usePantry();
+  if (!storageOk)
+    return (
+      <p className="storage-notice" role="alert">
+        <IconAlert size={18} />
+        Este navegador não está deixando o Tulha salvar. Dá para usar agora, mas as mudanças somem ao fechar a aba.
+      </p>
+    );
+  if (!offline) return null;
+  // sem cache e sem servidor: não há o que mostrar, então a tela fica no esqueleto com este aviso
   return (
-    <p className="storage-notice" role="alert">
+    <p className="storage-notice" role="status">
       <IconAlert size={18} />
-      Este navegador não está deixando o Tulha salvar. Dá para usar agora, mas as mudanças somem ao fechar a aba.
+      <span>
+        {state
+          ? "Sem conexão com o servidor. As mudanças estão guardadas neste aparelho e serão enviadas quando a conexão voltar."
+          : "Não consegui abrir a despensa. Confira a conexão."}
+      </span>
+      {!state && (
+        <button type="button" className="btn btn-small btn-secondary" onClick={() => void retry()}>
+          Tentar de novo
+        </button>
+      )}
     </p>
   );
 }
@@ -165,7 +182,7 @@ export function ItemSheet() {
       saveItem({ ...match, qty: match.qty + draft.qty, place: draft.place, expires: expires ?? match.expires });
     } else {
       saveItem({
-        id: editing?.id ?? uid(),
+        id: editing?.id ?? newItemId(),
         name: name.charAt(0).toUpperCase() + name.slice(1),
         place: draft.place,
         qty: draft.qty,

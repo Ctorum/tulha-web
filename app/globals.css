@@ -1551,3 +1551,14 @@ input[list]::-webkit-calendar-picker-indicator {
 .row-actions .btn-quiet:first-child {
   padding-left: 0;
 }
+
+.thumb img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+.storage-notice .btn {
+  margin-left: auto;
+  flex-shrink: 0;
+}

@@ -5,7 +5,8 @@ import { useMemo, useState } from "react";
 import { PLACES, daysUntil, expiryLabel, expiryTone, usePantry, type Item, type Place } from "@/lib/pantry";
 import { Skeleton, fmtQty } from "@/components/shell";
 import { IconAlert, IconClock, IconMinus, IconPlus, IconSearch } from "@/components/icons";
-import { JarArt, SectionArt } from "@/components/illustrations";
+import { JarArt } from "@/components/illustrations";
+import { ItemIcon } from "@/components/item-icon";
 
 const TODAY = new Intl.DateTimeFormat("pt-BR", { weekday: "long", day: "numeric", month: "long" });
 
@@ -171,7 +172,7 @@ function ItemRow({ item }: { item: Item }) {
   return (
     <li className="row row-item" data-out={out || undefined}>
       <span className="thumb">
-        <SectionArt section={item.section} />
+        <ItemIcon name={item.name} section={item.section} />
       </span>
       <button type="button" className="row-main" onClick={() => openSheet(item)}>
         <span className="row-name">{item.name}</span>

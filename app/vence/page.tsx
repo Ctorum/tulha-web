@@ -2,7 +2,8 @@
 
 import { PLACES, daysUntil, expiryLabel, usePantry, type Item } from "@/lib/pantry";
 import { Skeleton, fmtQty } from "@/components/shell";
-import { PotArt, SectionArt } from "@/components/illustrations";
+import { PotArt } from "@/components/illustrations";
+import { ItemIcon } from "@/components/item-icon";
 
 const HORIZON = 21;
 
@@ -79,7 +80,7 @@ function ExpiringRow({ item }: { item: Item }) {
   return (
     <li className="row row-expiring">
       <span className="thumb">
-        <SectionArt section={item.section} />
+        <ItemIcon name={item.name} section={item.section} />
       </span>
       <button type="button" className="row-main" onClick={() => openSheet(item)}>
         <span className="row-name">{item.name}</span>

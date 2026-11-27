@@ -1,6 +1,9 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { typeid } from "typeid-js";
+import { getState, type ConsumeEvent } from "./api";
+import * as sync from "./sync";
 
 export type Place = "armario" | "geladeira" | "freezer";
 
@@ -47,11 +50,15 @@ export type ListEntry = {
 };
 
 type State = { items: Item[]; list: ListEntry[] };
-type Toast = { id: number; message: string; undo?: State };
+type Toast = { id: number; message: string; undo?: State; eventId?: string };
 
-const KEY = "tulha:v1";
+// v2: os ids agora são TypeID; o cache v1 tinha ids antigos que a API rejeita.
+const KEY = "tulha:v2";
 
-export const uid = () => Math.random().toString(36).slice(2, 10);
+// TypeIDs gerados no cliente; a API rejeita prefixo errado.
+export const newItemId = () => typeid("item").toString();
+export const newEntryId = () => typeid("list").toString();
+const newEventId = () => typeid("evt").toString();
 
 export function isoDate(d: Date) {
   const m = String(d.getMonth() + 1).padStart(2, "0");
@@ -91,50 +98,34 @@ export function expiryTone(iso?: string): "late" | "soon" | "ok" | undefined {
   return "ok";
 }
 
-function seed(): State {
-  const inDays = (n: number) => {
-    const d = new Date();
-    d.setDate(d.getDate() + n);
-    return isoDate(d);
-  };
-  const items: Item[] = [
-    { id: uid(), name: "Arroz", place: "armario", section: "Mercearia", qty: 2, unit: "pct", min: 1 },
-    { id: uid(), name: "Feijão carioca", place: "armario", section: "Mercearia", qty: 1, unit: "pct", min: 1 },
-    { id: uid(), name: "Café", place: "armario", section: "Mercearia", qty: 0, unit: "pct", min: 1 },
-    { id: uid(), name: "Azeite", place: "armario", section: "Mercearia", qty: 1, unit: "garrafa", min: 0, expires: inDays(120) },
-    { id: uid(), name: "Macarrão", place: "armario", section: "Mercearia", qty: 3, unit: "pct", min: 1 },
-    { id: uid(), name: "Molho de tomate", place: "armario", section: "Mercearia", qty: 4, unit: "cx", min: 2, expires: inDays(60) },
-    { id: uid(), name: "Aveia", place: "armario", section: "Mercearia", qty: 1, unit: "pct", min: 0, expires: inDays(5) },
-    { id: uid(), name: "Leite integral", place: "geladeira", section: "Laticínios", qty: 3, unit: "L", min: 2, expires: inDays(4) },
-    { id: uid(), name: "Iogurte natural", place: "geladeira", section: "Laticínios", qty: 2, unit: "pote", min: 0, expires: inDays(1) },
-    { id: uid(), name: "Queijo minas", place: "geladeira", section: "Laticínios", qty: 1, unit: "un", min: 0, expires: inDays(0) },
-    { id: uid(), name: "Ovos", place: "geladeira", section: "Carnes e ovos", qty: 8, unit: "un", min: 6, expires: inDays(12) },
-    { id: uid(), name: "Alface", place: "geladeira", section: "Hortifrúti", qty: 1, unit: "un", min: 0, expires: inDays(-1) },
-    { id: uid(), name: "Manteiga", place: "geladeira", section: "Laticínios", qty: 1, unit: "pote", min: 0, expires: inDays(25) },
-    { id: uid(), name: "Peito de frango", place: "freezer", section: "Carnes e ovos", qty: 2, unit: "kg", min: 1, expires: inDays(40) },
-    { id: uid(), name: "Pão de queijo", place: "freezer", section: "Congelados", qty: 1, unit: "pct", min: 0, expires: inDays(90) },
-    { id: uid(), name: "Polpa de maracujá", place: "freezer", section: "Congelados", qty: 0, unit: "pct", min: 2 },
-  ];
-  const list: ListEntry[] = items
-    .filter((i) => i.min > 0 && i.qty <= i.min)
-    .map((i) => ({ id: uid(), name: i.name, section: i.section, itemId: i.id, qty: 1, checked: false }));
-  list.push({ id: uid(), name: "Bananas", section: "Hortifrúti", qty: 1, checked: false });
-  return { items, list };
-}
-
-function load(): State {
+function load(): State | null {
   const raw = localStorage.getItem(KEY);
-  if (!raw) return seed();
+  if (!raw) return null;
   const parsed = JSON.parse(raw) as State;
-  if (!Array.isArray(parsed.items) || !Array.isArray(parsed.list)) return seed();
-  return parsed;
+  return Array.isArray(parsed.items) && Array.isArray(parsed.list) ? parsed : null;
 }
 
 /** Puts an item on the list when it runs low, unless it's already there. */
 function ensureListed(list: ListEntry[], item: Item): ListEntry[] {
   if (item.qty > item.min && item.qty > 0) return list;
   if (list.some((e) => e.itemId === item.id && !e.checked)) return list;
-  return [...list, { id: uid(), name: item.name, section: item.section, itemId: item.id, qty: 1, checked: false }];
+  return [...list, { id: newEntryId(), name: item.name, section: item.section, itemId: item.id, qty: 1, checked: false }];
+}
+
+/** Registra um evento de consumo (vai para o log da API). Devolve o id, para o Desfazer apagar. */
+export function logEvent(item: Pick<Item, "id" | "name" | "section" | "unit">, kind: ConsumeEvent["kind"], amount: number) {
+  const e: ConsumeEvent = {
+    id: newEventId(),
+    item_id: item.id,
+    name: item.name,
+    section: item.section,
+    unit: item.unit,
+    kind,
+    amount,
+    occurred_at: new Date().toISOString(),
+  };
+  sync.enqueueEvent(e);
+  return e.id;
 }
 
 function useStore() {
@@ -142,16 +133,46 @@ function useStore() {
   const [storageOk, setStorageOk] = useState(true);
   const [toast, setToast] = useState<Toast | null>(null);
   const stateRef = useRef<State | null>(null);
+  const toastRef = useRef<Toast | null>(null);
+  const rev = useRef(0); // sobe a cada mudança local; resposta de /state mais velha que isso é descartada
   stateRef.current = state;
+  toastRef.current = toast;
+  const offline = useSyncExternalStore(sync.subscribe, sync.isOffline, () => false);
+
+  /** Manda as pendências e, se não sobrar nenhuma, troca o estado local pelo do servidor. */
+  const refresh = useCallback(async () => {
+    await sync.flush();
+    if (sync.pendingCount() > 0) return;
+    const at = rev.current;
+    try {
+      const server = await getState();
+      sync.setOffline(false);
+      if (at === rev.current && sync.pendingCount() === 0) setState(server);
+    } catch {
+      sync.setOffline(true);
+    }
+  }, []);
 
   useEffect(() => {
+    sync.loadQueue();
     try {
       setState(load());
     } catch {
       setStorageOk(false);
-      setState(seed());
     }
-  }, []);
+    void refresh();
+    const onVisible = () => document.visibilityState === "visible" && void refresh();
+    const timer = setInterval(() => sync.isOffline() && void refresh(), 20_000);
+    window.addEventListener("online", onVisible);
+    window.addEventListener("focus", onVisible);
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener("online", onVisible);
+      window.removeEventListener("focus", onVisible);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, [refresh]);
 
   useEffect(() => {
     if (!state || !storageOk) return;
@@ -162,21 +183,31 @@ function useStore() {
     }
   }, [state, storageOk]);
 
-  /** Applies a change; if `message` is given, shows a toast that can undo it. */
-  const commit = useCallback((fn: (s: State) => State, message?: string) => {
-    const prev = stateRef.current;
-    if (!prev) return;
-    const next = fn(prev);
+  /** Troca o estado e enfileira o diff para a API. Undo é só outro apply com o snapshot anterior. */
+  const apply = useCallback((prev: State, next: State) => {
+    rev.current++;
     setState(next);
-    if (message) setToast({ id: Date.now(), message, undo: prev });
+    sync.enqueueDiff(prev, next);
   }, []);
 
+  /** Applies a change; if `message` is given, shows a toast that can undo it (and the logged event). */
+  const commit = useCallback(
+    (fn: (s: State) => State, message?: string, eventId?: string) => {
+      const prev = stateRef.current;
+      if (!prev) return;
+      apply(prev, fn(prev));
+      if (message) setToast({ id: Date.now(), message, undo: prev, eventId });
+    },
+    [apply],
+  );
+
   const undo = useCallback(() => {
-    setToast((t) => {
-      if (t?.undo) setState(t.undo);
-      return null;
-    });
-  }, []);
+    const t = toastRef.current;
+    const cur = stateRef.current;
+    if (t?.undo && cur) apply(cur, t.undo);
+    if (t?.eventId) sync.dequeueEvent(t.eventId);
+    setToast(null);
+  }, [apply]);
 
   const adjust = useCallback(
     (id: string, delta: number) =>
@@ -202,10 +233,11 @@ function useStore() {
           : listed
             ? `${item.name} acabando. Pus na lista.`
             : undefined;
+      const eventId = logEvent(item, "used", 1);
       commit((st) => {
         const items = st.items.map((i) => (i.id === id ? { ...i, qty: left } : i));
         return { items, list: ensureListed(st.list, items.find((i) => i.id === id)!) };
-      }, message);
+      }, message, eventId);
     },
     [commit],
   );
@@ -216,10 +248,12 @@ function useStore() {
       if (!item) return;
       const message =
         how === "used" ? `${item.name}: marcado como usado.` : `${item.name} foi para o lixo. Fica para a próxima.`;
+      // item sem quantidade não gera evento (nada foi consumido)
+      const eventId = item.qty > 0 ? logEvent(item, how, item.qty) : undefined;
       commit((s) => {
         const items = s.items.map((i) => (i.id === id ? { ...i, qty: 0, expires: undefined } : i));
         return { items, list: ensureListed(s.list, items.find((i) => i.id === id)!) };
-      }, message);
+      }, message, eventId);
     },
     [commit],
   );
@@ -263,7 +297,7 @@ function useStore() {
           ...s,
           list: [
             ...s.list,
-            { id: uid(), name: match?.name ?? trimmed, section: match?.section ?? section, itemId: match?.id, qty: 1, checked: false },
+            { id: newEntryId(), name: match?.name ?? trimmed, section: match?.section ?? section, itemId: match?.id, qty: 1, checked: false },
           ],
         };
       });
@@ -301,7 +335,7 @@ function useStore() {
               items[idx] = { ...cur, qty: cur.qty + e.qty, expires: e.expires ?? cur.expires };
             } else {
               items.push({
-                id: uid(),
+                id: newItemId(),
                 name: e.name,
                 section: e.section,
                 place: defaultPlace(e.section),
@@ -325,6 +359,8 @@ function useStore() {
   return {
     state,
     storageOk,
+    offline,
+    retry: refresh,
     toast,
     undo,
     dismissToast,

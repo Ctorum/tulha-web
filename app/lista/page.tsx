@@ -4,7 +4,8 @@ import { useState } from "react";
 import { SECTIONS, defaultPlaceFor, usePantry, type ListEntry } from "@/lib/pantry";
 import { Skeleton, fmtQty } from "@/components/shell";
 import { IconBag, IconCheck, IconMinus, IconPlus, IconX } from "@/components/icons";
-import { BasketArt, SectionArt } from "@/components/illustrations";
+import { BasketArt } from "@/components/illustrations";
+import { ItemIcon } from "@/components/item-icon";
 
 export default function ListPage() {
   const { state, addToList, storeCart } = usePantry();
@@ -83,7 +84,7 @@ export default function ListPage() {
                 <section key={section} className="shelf" aria-labelledby={`sec-${section}`}>
                   <h2 className="shelf-title shelf-title-time" id={`sec-${section}`}>
                     <span className="thumb thumb-sm">
-                      <SectionArt section={section} size={24} />
+                      <ItemIcon name="" section={section} size={24} />
                     </span>
                     {section}
                     <span className="shelf-count">{group.length}</span>
