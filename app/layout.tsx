@@ -15,8 +15,7 @@ const display = Young_Serif({ variable: "--font-display", weight: "400", subsets
 export const metadata: Metadata = {
   title: "Tulha",
   description: "A despensa da casa, compartilhada pela família.",
-  // PNGs em public/ (icon-*.png, apple-icon.png) chegam com o ícone novo; enquanto isso o SVG serve de favicon.
-  icons: { icon: "/icon.svg", apple: "/apple-icon.png" },
+  icons: { icon: "/icon-192.png", apple: "/apple-icon.png" },
   appleWebApp: { capable: true, title: "Tulha", statusBarStyle: "default" },
 };
 

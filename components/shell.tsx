@@ -36,7 +36,7 @@ export function Nav() {
   return (
     <nav className="nav" aria-label="Principal">
       <span className="nav-brand" aria-hidden="true">
-        <img src="/icon.svg" alt="" width={36} height={36} />
+        <img src="/icon-192.png" alt="" width={36} height={36} style={{ imageRendering: "pixelated" }} />
         Tulha
       </span>
       <ul className="nav-list">
