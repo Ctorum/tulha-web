@@ -18,6 +18,7 @@ import {
 import { CATALOG, type CatalogItem } from "@/lib/catalog";
 import { QtyField, fmtQty } from "./qty-field";
 import { IconAlert, IconBars, IconClock, IconList, IconMinus, IconPlus, IconShelf, IconTrash } from "./icons";
+import { ItemIcon } from "./item-icon";
 
 const LINKS = [
   { href: "/", label: "Despensa", Icon: IconShelf },
@@ -139,6 +140,38 @@ const norm = (s: string) => s.normalize("NFD").replace(/\p{Diacritic}/gu, "").tr
 const CATALOG_INDEX = new Map<string, CatalogItem>();
 for (const c of CATALOG) for (const n of [c.name, ...c.aliases]) if (!CATALOG_INDEX.has(norm(n))) CATALOG_INDEX.set(norm(n), c);
 
+type SearchHit = { key: string; name: string; section: Section; unit: string; known?: { qty: number } };
+const MAX_HITS = 8;
+
+// Busca por nome ou apelido (não só prefixo), despensa primeiro, depois catálogo.
+// Só entra na lista quem bateu de verdade: nunca um item "talvez" com o ícone
+// de uma seção que ele não escolheu.
+function searchIngredients(query: string, known: Item[]): SearchHit[] {
+  const q = norm(query);
+  if (!q) return [];
+  const hits: SearchHit[] = [];
+  for (const i of known) {
+    if (norm(i.name).includes(q)) hits.push({ key: `i:${i.id}`, name: i.name, section: i.section, unit: i.unit, known: { qty: i.qty } });
+  }
+  const knownNorm = new Set(known.map((i) => norm(i.name)));
+  for (const c of CATALOG) {
+    if (knownNorm.has(norm(c.name))) continue;
+    if (norm(c.name).includes(q) || c.aliases.some((a) => norm(a).includes(q))) {
+      hits.push({ key: `c:${c.slug}`, name: c.name, section: c.section, unit: c.unit });
+    }
+  }
+  hits.sort((a, b) => {
+    const aKnown = a.known ? 0 : 1;
+    const bKnown = b.known ? 0 : 1;
+    if (aKnown !== bKnown) return aKnown - bKnown;
+    const aStart = norm(a.name).startsWith(q) ? 0 : 1;
+    const bStart = norm(b.name).startsWith(q) ? 0 : 1;
+    if (aStart !== bStart) return aStart - bStart;
+    return a.name.localeCompare(b.name, "pt-BR");
+  });
+  return hits.slice(0, MAX_HITS);
+}
+
 const inDays = (n: number) => {
   const d = new Date();
   d.setDate(d.getDate() + n);
@@ -157,6 +190,7 @@ export function ItemSheet() {
   const ref = useRef<HTMLDialogElement>(null);
   const [draft, setDraft] = useState<Draft>(EMPTY);
   const [error, setError] = useState("");
+  const [pickerOpen, setPickerOpen] = useState(false);
   // campos que a pessoa já mexeu: a sugestão do catálogo não passa por cima
   const touched = useRef<Set<Field>>(new Set());
   const open = sheetItem !== undefined;
@@ -169,6 +203,7 @@ export function ItemSheet() {
     if (open && !d.open) {
       setDraft(editing ? { ...editing, expires: editing.expires ?? "" } : EMPTY);
       setError("");
+      setPickerOpen(false);
       touched.current = new Set();
       d.showModal();
     } else if (!open && d.open) {
@@ -177,9 +212,9 @@ export function ItemSheet() {
   }, [open, editing]);
 
   const known = state?.items ?? [];
-  const knownNames = new Set(known.map((i) => norm(i.name)));
-  const suggestions = CATALOG.filter((c) => !knownNames.has(norm(c.name)));
   const match = !editing ? known.find((i) => norm(i.name) === norm(draft.name)) : undefined;
+  const hits = !editing ? searchIngredients(draft.name, known) : [];
+  const showResults = !editing && pickerOpen && draft.name.trim().length > 0 && !match;
 
   function set<K extends keyof Draft>(k: K, v: Draft[K]) {
     setDraft((d) => ({ ...d, [k]: v }));
@@ -254,27 +289,67 @@ export function ItemSheet() {
         <div className="sheet-scroll">
           <div className="field">
             <label htmlFor={`${ids}-name`}>Nome</label>
-            <input
-              id={`${ids}-name`}
-              className="input"
-              value={draft.name}
-              onChange={(e) => onName(e.target.value)}
-              list={`${ids}-known`}
-              autoComplete="off"
-              enterKeyHint="next"
-              placeholder="Ex.: leite integral"
-              aria-invalid={!!error}
-              aria-describedby={error ? `${ids}-err` : match ? `${ids}-hint` : undefined}
-              autoFocus
-            />
-            <datalist id={`${ids}-known`}>
-              {known.map((i) => (
-                <option key={i.id} value={i.name} />
-              ))}
-              {suggestions.map((c) => (
-                <option key={c.slug} value={c.name} />
-              ))}
-            </datalist>
+            <div className="combobox">
+              <input
+                id={`${ids}-name`}
+                className="input"
+                value={draft.name}
+                onChange={(e) => onName(e.target.value)}
+                onFocus={() => setPickerOpen(true)}
+                onBlur={() => setTimeout(() => setPickerOpen(false), 150)}
+                role="combobox"
+                aria-expanded={showResults}
+                aria-controls={`${ids}-results`}
+                aria-autocomplete="list"
+                autoComplete="off"
+                enterKeyHint="next"
+                placeholder="Buscar ou digitar um nome novo"
+                aria-invalid={!!error}
+                aria-describedby={error ? `${ids}-err` : match ? `${ids}-hint` : undefined}
+                autoFocus
+              />
+              {showResults && (
+                <ul className="combobox-results" id={`${ids}-results`} role="listbox">
+                  {hits.length > 0 ? (
+                    hits.map((h) => (
+                      <li key={h.key} role="option" aria-selected={norm(h.name) === norm(draft.name)}>
+                        <button
+                          type="button"
+                          className="combobox-option"
+                          onMouseDown={(e) => e.preventDefault()}
+                          onClick={() => {
+                            onName(h.name);
+                            setPickerOpen(false);
+                          }}
+                        >
+                          <ItemIcon name={h.name} section={h.section} size={32} />
+                          <span className="combobox-option-text">
+                            <span className="combobox-option-name">{h.name}</span>
+                            {h.known && (
+                              <span className="combobox-option-meta">
+                                Já tem {fmtQty(h.known.qty)} {h.unit} em casa
+                              </span>
+                            )}
+                          </span>
+                        </button>
+                      </li>
+                    ))
+                  ) : (
+                    <li className="combobox-empty">
+                      <span>Nenhum resultado para "{draft.name.trim()}".</span>
+                      <button
+                        type="button"
+                        className="btn btn-quiet combobox-use-custom"
+                        onMouseDown={(e) => e.preventDefault()}
+                        onClick={() => setPickerOpen(false)}
+                      >
+                        Guardar "{draft.name.trim()}" mesmo assim
+                      </button>
+                    </li>
+                  )}
+                </ul>
+              )}
+            </div>
             {error && (
               <p className="field-error" id={`${ids}-err`}>
                 {error}

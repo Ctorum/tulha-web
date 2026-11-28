@@ -1044,6 +1044,76 @@ input[list]::-webkit-calendar-picker-indicator {
   font-weight: 600;
 }
 
+/* Busca de ingrediente: painel de resultados em fluxo normal, nunca flutuante
+   (a gaveta já rola, e um dropdown position:absolute cortaria/desalinharia). */
+.combobox:has(.combobox-results) .input {
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+  border-bottom-color: transparent;
+}
+
+.combobox-results {
+  display: grid;
+  background: var(--sunk);
+  border: 1.5px solid var(--line);
+  border-top: 0;
+  border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+  overflow: hidden;
+}
+
+.combobox-option {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-height: var(--tap);
+  padding: var(--s-2) var(--s-3);
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+}
+
+.combobox-results li:last-child .combobox-option,
+.combobox-results li:last-child.combobox-empty {
+  border-bottom: 0;
+}
+
+.combobox-option:active {
+  background: var(--sunk-2);
+}
+
+.combobox-option-text {
+  display: grid;
+  min-width: 0;
+}
+
+.combobox-option-name {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.combobox-option-meta {
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+.combobox-empty {
+  display: grid;
+  gap: var(--s-2);
+  padding: var(--s-3);
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+.combobox-use-custom {
+  justify-self: start;
+  padding: 0;
+  min-height: auto;
+  font-weight: 600;
+  color: var(--brand);
+}
+
 .optional {
   font-weight: 400;
   color: var(--text-faint);
