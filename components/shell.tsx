@@ -294,7 +294,10 @@ export function ItemSheet() {
                 id={`${ids}-name`}
                 className="input"
                 value={draft.name}
-                onChange={(e) => onName(e.target.value)}
+                onChange={(e) => {
+                  onName(e.target.value);
+                  setPickerOpen(true);
+                }}
                 onFocus={() => setPickerOpen(true)}
                 onBlur={() => setTimeout(() => setPickerOpen(false), 150)}
                 role="combobox"
