@@ -36,7 +36,7 @@ export type Item = {
   qty: number;
   unit: string;
   min: number;
-  expires?: string; // YYYY-MM-DD
+  expires?: string;
 };
 
 export type ListEntry = {
@@ -52,10 +52,8 @@ export type ListEntry = {
 type State = { items: Item[]; list: ListEntry[] };
 type Toast = { id: number; message: string; undo?: State; eventId?: string };
 
-// v2: os ids agora são TypeID; o cache v1 tinha ids antigos que a API rejeita.
 const KEY = "tulha:v2";
 
-// TypeIDs gerados no cliente; a API rejeita prefixo errado.
 export const newItemId = () => typeid("item").toString();
 export const newEntryId = () => typeid("list").toString();
 const newEventId = () => typeid("evt").toString();
@@ -77,7 +75,6 @@ export function daysUntil(iso: string) {
 const WEEKDAY = new Intl.DateTimeFormat("pt-BR", { weekday: "long" });
 const SHORT = new Intl.DateTimeFormat("pt-BR", { day: "numeric", month: "short" });
 
-/** "venceu ontem", "vence hoje", "vence quinta", "vence 12 de dez." */
 export function expiryLabel(iso: string) {
   const n = daysUntil(iso);
   const [y, m, d] = iso.split("-").map(Number);
@@ -105,24 +102,18 @@ function load(): State | null {
   return Array.isArray(parsed.items) && Array.isArray(parsed.list) ? parsed : null;
 }
 
-/** Logout/troca de conta: descarta o cache local para a próxima sessão não
- *  herdar a despensa de outra tulha neste aparelho. */
 export function clearPantryCache() {
   try {
     localStorage.removeItem(KEY);
-  } catch {
-    // sem armazenamento: nada a limpar
-  }
+  } catch {}
 }
 
-/** Puts an item on the list when it runs low, unless it's already there. */
 function ensureListed(list: ListEntry[], item: Item): ListEntry[] {
   if (item.qty > item.min && item.qty > 0) return list;
   if (list.some((e) => e.itemId === item.id && !e.checked)) return list;
   return [...list, { id: newEntryId(), name: item.name, section: item.section, itemId: item.id, qty: 1, checked: false }];
 }
 
-/** Registra um evento de consumo (vai para o log da API). Devolve o id, para o Desfazer apagar. */
 export function logEvent(item: Pick<Item, "id" | "name" | "section" | "unit">, kind: ConsumeEvent["kind"], amount: number) {
   const e: ConsumeEvent = {
     id: newEventId(),
@@ -144,12 +135,11 @@ function useStore() {
   const [toast, setToast] = useState<Toast | null>(null);
   const stateRef = useRef<State | null>(null);
   const toastRef = useRef<Toast | null>(null);
-  const rev = useRef(0); // sobe a cada mudança local; resposta de /state mais velha que isso é descartada
+  const rev = useRef(0);
   stateRef.current = state;
   toastRef.current = toast;
   const offline = useSyncExternalStore(sync.subscribe, sync.isOffline, () => false);
 
-  /** Manda as pendências e, se não sobrar nenhuma, troca o estado local pelo do servidor. */
   const refresh = useCallback(async () => {
     await sync.flush();
     if (sync.pendingCount() > 0) return;
@@ -193,14 +183,12 @@ function useStore() {
     }
   }, [state, storageOk]);
 
-  /** Troca o estado e enfileira o diff para a API. Undo é só outro apply com o snapshot anterior. */
   const apply = useCallback((prev: State, next: State) => {
     rev.current++;
     setState(next);
     sync.enqueueDiff(prev, next);
   }, []);
 
-  /** Applies a change; if `message` is given, shows a toast that can undo it (and the logged event). */
   const commit = useCallback(
     (fn: (s: State) => State, message?: string, eventId?: string) => {
       const prev = stateRef.current;
@@ -229,7 +217,6 @@ function useStore() {
     [commit],
   );
 
-  /** Decrement with a toast when it ran out and went to the list. */
   const consume = useCallback(
     (id: string) => {
       const s = stateRef.current;
@@ -252,7 +239,6 @@ function useStore() {
     [commit],
   );
 
-  /** Sets an exact quantity (typed). Same low-stock rule and toast as consume. */
   const setQty = useCallback(
     (id: string, qty: number) => {
       const item = stateRef.current?.items.find((i) => i.id === id);
@@ -274,7 +260,6 @@ function useStore() {
       if (!item) return;
       const message =
         how === "used" ? `${item.name}: marcado como usado.` : `${item.name} foi para o lixo. Fica para a próxima.`;
-      // item sem quantidade não gera evento (nada foi consumido)
       const eventId = item.qty > 0 ? logEvent(item, how, item.qty) : undefined;
       commit((s) => {
         const items = s.items.map((i) => (i.id === id ? { ...i, qty: 0, expires: undefined } : i));
@@ -345,7 +330,6 @@ function useStore() {
     [commit],
   );
 
-  /** Moves every checked entry into the pantry. */
   const storeCart = useCallback(
     (defaultPlace: (section: Section) => Place) => {
       const s = stateRef.current;
@@ -409,7 +393,6 @@ const Ctx = createContext<Store | null>(null);
 
 export function PantryProvider({ children }: { children: React.ReactNode }) {
   const store = useStore();
-  // undefined = closed, null = new item, Item = editing
   const [sheetItem, setSheetItem] = useState<Item | null | undefined>(undefined);
   const openSheet = useCallback((item?: Item) => setSheetItem(item ?? null), []);
   const closeSheet = useCallback(() => setSheetItem(undefined), []);

@@ -2,15 +2,10 @@
 
 import { useRef, useState } from "react";
 
-/** 1 -> "1", 1.5 -> "1,5". Display and edit text share this so focus never reshuffles the digits. */
 export function fmtQty(n: number) {
   return String(n).replace(".", ",");
 }
 
-/**
- * Número tocável do stepper. Aceita vírgula ou ponto, até 2 casas.
- * Aplica no blur ou Enter; Escape desfaz; vazio volta ao valor anterior.
- */
 export function QtyField({
   value,
   onCommit,
@@ -64,7 +59,6 @@ export function QtyField({
             e.preventDefault();
             e.currentTarget.blur();
           } else if (e.key === "Escape") {
-            // inside the sheet, Escape would also close the dialog; only undo the edit
             e.preventDefault();
             e.stopPropagation();
             cancelled.current = true;

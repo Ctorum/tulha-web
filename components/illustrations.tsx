@@ -1,5 +1,3 @@
-// Enamelware illustrations for empty states. Colors come from CSS tokens.
-
 const ink = "var(--ill-ink)";
 const enamel = "var(--ill-enamel)";
 const paper = "var(--ill-paper)";
@@ -15,7 +13,6 @@ function Speckles({ dots }: { dots: [number, number][] }) {
   );
 }
 
-/** A glass jar with a blank label: empty pantry. */
 export function JarArt() {
   return (
     <svg viewBox="0 0 160 140" width="160" height="140" aria-hidden="true">
@@ -35,7 +32,6 @@ export function JarArt() {
   );
 }
 
-/** An enamel pot with lid, steam curling: nothing expiring. */
 export function PotArt() {
   return (
     <svg viewBox="0 0 160 140" width="160" height="140" aria-hidden="true">
@@ -53,7 +49,6 @@ export function PotArt() {
   );
 }
 
-/** A woven market basket: nothing missing. */
 export function BasketArt() {
   return (
     <svg viewBox="0 0 160 140" width="160" height="140" aria-hidden="true">
@@ -68,8 +63,6 @@ export function BasketArt() {
     </svg>
   );
 }
-
-/* ───────── Section thumbnails (40×40, one per market section) ───────── */
 
 const red = "var(--ill-red)";
 const leaf = "var(--ill-leaf)";
@@ -150,7 +143,6 @@ const SECTION_ART: Record<string, React.ReactNode> = {
   ),
 };
 
-/** Small enamel-style drawing for a market section, used as a row thumbnail. */
 export function SectionArt({ section, size = 32 }: { section: string; size?: number }) {
   return (
     <svg viewBox="0 0 40 40" width={size} height={size} aria-hidden="true">

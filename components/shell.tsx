@@ -104,7 +104,6 @@ export function StorageNotice() {
       </p>
     );
   if (!offline) return null;
-  // sem cache e sem servidor: não há o que mostrar, então a tela fica no esqueleto com este aviso
   return (
     <p className="storage-notice" role="status">
       <IconAlert size={18} />
@@ -136,16 +135,12 @@ const EMPTY: Draft = { name: "", place: "armario", qty: 1, unit: "un", expires: 
 
 const norm = (s: string) => s.normalize("NFD").replace(/\p{Diacritic}/gu, "").trim().toLowerCase();
 
-// nome e apelidos sem acento e sem caixa -> item do catálogo
 const CATALOG_INDEX = new Map<string, CatalogItem>();
 for (const c of CATALOG) for (const n of [c.name, ...c.aliases]) if (!CATALOG_INDEX.has(norm(n))) CATALOG_INDEX.set(norm(n), c);
 
 type SearchHit = { key: string; name: string; section: Section; unit: string; known?: { qty: number } };
 const MAX_HITS = 8;
 
-// Busca por nome ou apelido (não só prefixo), despensa primeiro, depois catálogo.
-// Só entra na lista quem bateu de verdade: nunca um item "talvez" com o ícone
-// de uma seção que ele não escolheu.
 function searchIngredients(query: string, known: Item[]): SearchHit[] {
   const q = norm(query);
   if (!q) return [];
@@ -191,7 +186,6 @@ export function ItemSheet() {
   const [draft, setDraft] = useState<Draft>(EMPTY);
   const [error, setError] = useState("");
   const [pickerOpen, setPickerOpen] = useState(false);
-  // campos que a pessoa já mexeu: a sugestão do catálogo não passa por cima
   const touched = useRef<Set<Field>>(new Set());
   const open = sheetItem !== undefined;
   const editing = sheetItem ?? null;

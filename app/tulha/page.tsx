@@ -20,10 +20,7 @@ export default function HouseholdPage() {
   const load = useCallback(async () => {
     try {
       setDetail(await refreshHousehold());
-    } catch {
-      // StorageNotice-equivalente não existe fora do PantryProvider; falha silenciosa é
-      // aceitável aqui, o botão "Tentar de novo" cobre o caso.
-    }
+    } catch {}
   }, [refreshHousehold]);
 
   useEffect(() => void load(), [load]);
@@ -43,9 +40,7 @@ export default function HouseholdPage() {
       await navigator.clipboard.writeText(detail.invite_code);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
-    } catch {
-      // clipboard indisponível (http sem permissão, etc.): o código já está visível na tela
-    }
+    } catch {}
   }
 
   async function runConfirm() {

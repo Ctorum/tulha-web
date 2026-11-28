@@ -1,4 +1,3 @@
-// Small inline icon set: 24px grid, 1.75 stroke, round caps.
 type P = { size?: number };
 
 function Svg({ size = 22, children }: P & { children: React.ReactNode }) {

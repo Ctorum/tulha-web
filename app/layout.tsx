@@ -34,7 +34,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
-      {/* extensões (Grammarly etc.) injetam atributos no body antes da hidratação */}
       <body suppressHydrationWarning>
         <AuthProvider>
           <a href="#conteudo" className="skip-link">
