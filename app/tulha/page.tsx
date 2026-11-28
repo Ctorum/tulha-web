@@ -2,14 +2,19 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { useAuth, type HouseholdDetail } from "@/lib/auth";
+import { useAuth, type ApiTokenInfo, type HouseholdDetail, type NewApiToken } from "@/lib/auth";
 import { Skeleton } from "@/components/shell";
-import { IconCopy, IconLogout, IconTrash, IconUsers } from "@/components/icons";
+import { IconCopy, IconKey, IconLogout, IconTrash, IconUsers } from "@/components/icons";
 
 type ConfirmAction = { title: string; body: string; confirmLabel: string; run: () => Promise<void> } | null;
 
+function fmtDate(iso: string) {
+  return new Date(iso).toLocaleDateString("pt-BR");
+}
+
 export default function HouseholdPage() {
-  const { user, household, refreshHousehold, removeMember, leaveOrDeleteHousehold, logout } = useAuth();
+  const { user, household, refreshHousehold, removeMember, leaveOrDeleteHousehold, createApiToken, listApiTokens, revokeApiToken, logout } =
+    useAuth();
   const router = useRouter();
   const [detail, setDetail] = useState<HouseholdDetail | null>(null);
   const [copied, setCopied] = useState(false);
@@ -17,13 +22,26 @@ export default function HouseholdPage() {
   const [busy, setBusy] = useState(false);
   const dialogRef = useRef<HTMLDialogElement>(null);
 
+  const [tokens, setTokens] = useState<ApiTokenInfo[] | null>(null);
+  const [newToken, setNewToken] = useState<NewApiToken | null>(null);
+  const [tokenName, setTokenName] = useState("");
+  const [tokenBusy, setTokenBusy] = useState(false);
+  const [tokenCopied, setTokenCopied] = useState(false);
+
   const load = useCallback(async () => {
     try {
       setDetail(await refreshHousehold());
     } catch {}
   }, [refreshHousehold]);
 
+  const loadTokens = useCallback(async () => {
+    try {
+      setTokens(await listApiTokens());
+    } catch {}
+  }, [listApiTokens]);
+
   useEffect(() => void load(), [load]);
+  useEffect(() => void loadTokens(), [loadTokens]);
 
   useEffect(() => {
     const d = dialogRef.current;
@@ -90,6 +108,46 @@ export default function HouseholdPage() {
     }
   }
 
+  async function createToken(e: React.FormEvent) {
+    e.preventDefault();
+    const name = tokenName.trim();
+    if (!name) return;
+    setTokenBusy(true);
+    try {
+      const created = await createApiToken(name);
+      setNewToken(created);
+      setTokenName("");
+      await loadTokens();
+    } finally {
+      setTokenBusy(false);
+    }
+  }
+
+  function askRevokeToken(id: string, name: string) {
+    setConfirm({
+      title: "Revogar token",
+      body: `Qualquer coisa conectada com "${name}" para de funcionar na hora.`,
+      confirmLabel: "Revogar",
+      run: async () => {
+        await revokeApiToken(id);
+        await loadTokens();
+      },
+    });
+  }
+
+  async function copyNewToken() {
+    if (!newToken) return;
+    try {
+      await navigator.clipboard.writeText(newToken.token);
+      setTokenCopied(true);
+    } catch {}
+  }
+
+  function dismissNewToken() {
+    setNewToken(null);
+    setTokenCopied(false);
+  }
+
   return (
     <>
       <header className="band band-compact">
@@ -135,6 +193,70 @@ export default function HouseholdPage() {
                   </li>
                 ))}
               </ul>
+            </section>
+
+            <section className="tokens-block">
+              <h2 className="section-label">Tokens de API</h2>
+              <p className="tokens-hint">Conecte o Tulha a outras ferramentas, como o assistente de IA que você usa.</p>
+
+              {newToken ? (
+                <div className="token-reveal">
+                  <p className="token-reveal-label">Copie agora — você não vai poder ver esse token de novo.</p>
+                  <div className="token-reveal-row">
+                    <code className="token-value">{newToken.token}</code>
+                    <button type="button" className="icon-btn" aria-label="Copiar token" onClick={() => void copyNewToken()}>
+                      <IconCopy size={20} />
+                    </button>
+                  </div>
+                  {tokenCopied && <span className="field-hint">Copiado!</span>}
+                  <button type="button" className="btn btn-primary" onClick={dismissNewToken}>
+                    Pronto, copiei
+                  </button>
+                </div>
+              ) : (
+                <>
+                  {tokens === null ? (
+                    <Skeleton rows={2} />
+                  ) : tokens.length === 0 ? (
+                    <p className="tokens-empty">Nenhum token ainda.</p>
+                  ) : (
+                    <ul className="member-list">
+                      {tokens.map((t) => (
+                        <li key={t.id} className="member-row">
+                          <div className="member-main">
+                            <span className="member-email">{t.name}</span>
+                            <span className="member-role">
+                              {t.last_used_at ? `Usado em ${fmtDate(t.last_used_at)}` : "Nunca usado"}
+                            </span>
+                          </div>
+                          <button
+                            type="button"
+                            className="icon-btn"
+                            aria-label={`Revogar ${t.name}`}
+                            onClick={() => askRevokeToken(t.id, t.name)}
+                          >
+                            <IconTrash size={18} />
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+
+                  <form className="token-form" onSubmit={(e) => void createToken(e)}>
+                    <input
+                      className="input"
+                      value={tokenName}
+                      onChange={(e) => setTokenName(e.target.value)}
+                      placeholder="Nome do token, ex.: Claude"
+                      aria-label="Nome do token"
+                    />
+                    <button type="submit" className="btn btn-secondary" disabled={tokenBusy || !tokenName.trim()}>
+                      <IconKey size={18} />
+                      Gerar token
+                    </button>
+                  </form>
+                </>
+              )}
             </section>
 
             <div className="tulha-danger">

@@ -2245,6 +2245,74 @@ input[list]::-webkit-calendar-picker-indicator {
   justify-content: flex-end;
 }
 
+.section-label {
+  font-family: var(--font-ui);
+  font-weight: 700;
+  font-size: var(--text-sm);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.tokens-block {
+  display: grid;
+  gap: var(--s-3);
+}
+
+.tokens-hint {
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+.tokens-empty {
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  padding: var(--s-3) 0;
+}
+
+.token-form {
+  display: flex;
+  gap: var(--s-2);
+}
+
+.token-form .input {
+  flex: 1;
+}
+
+.token-reveal {
+  display: grid;
+  gap: var(--s-3);
+  padding: var(--s-4);
+  border-radius: var(--radius);
+  background: var(--sunk);
+  border: 1.5px solid var(--brand);
+}
+
+.token-reveal-label {
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--brand-ink);
+}
+
+.token-reveal-row {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+}
+
+.token-value {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: var(--text-sm);
+  padding: var(--s-2) var(--s-3);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  overflow-x: auto;
+  white-space: nowrap;
+}
+
 .confirm-sheet {
   margin: auto;
   padding: 0;
