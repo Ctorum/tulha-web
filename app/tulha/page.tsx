@@ -22,13 +22,15 @@ function CopyBlock({ code }: { code: string }) {
     } catch {}
   }
   return (
-    <div className="code-row">
-      <pre className="code-block">
-        <code>{code}</code>
-      </pre>
-      <button type="button" className="icon-btn" aria-label="Copiar" onClick={() => void copy()}>
-        <IconCopy size={18} />
-      </button>
+    <div className="code-wrap">
+      <div className="code-row">
+        <pre className="code-block">
+          <code>{code}</code>
+        </pre>
+        <button type="button" className="icon-btn" aria-label="Copiar" onClick={() => void copy()}>
+          <IconCopy size={18} />
+        </button>
+      </div>
       {copied && <span className="code-copied">Copiado!</span>}
     </div>
   );

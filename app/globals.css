@@ -2344,11 +2344,19 @@ input[list]::-webkit-calendar-picker-indicator {
   min-height: 44px;
 }
 
+.code-wrap {
+  display: grid;
+  gap: var(--s-1);
+}
+
 .code-row {
   display: flex;
   align-items: flex-start;
   gap: var(--s-2);
-  flex-wrap: wrap;
+}
+
+.code-row .icon-btn {
+  flex-shrink: 0;
 }
 
 .code-block {
@@ -2370,7 +2378,6 @@ input[list]::-webkit-calendar-picker-indicator {
 }
 
 .code-copied {
-  align-self: center;
   font-size: var(--text-xs);
   font-weight: 700;
   color: var(--brand-ink);
