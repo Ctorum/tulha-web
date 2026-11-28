@@ -106,7 +106,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (state.household?.role === "owner") {
       await send("DELETE", "/households");
     } else {
-      await send("DELETE", `/households/members/${state.user.id}`);
+      await send("DELETE", "/households/me");
     }
     apply({ token: state.token, user: state.user, household: null });
   }, [state.household, state.user, state.token, apply]);
