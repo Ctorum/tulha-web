@@ -15,6 +15,8 @@ import {
 
 export type Member = { user_id: string; email: string; role: "owner" | "member"; joined_at: string };
 export type HouseholdDetail = AuthHousehold & { members: Member[] };
+export type ApiTokenInfo = { id: string; name: string; created_at: string; last_used_at: string | null };
+export type NewApiToken = ApiTokenInfo & { token: string };
 
 type AuthState = {
   ready: boolean;
@@ -35,6 +37,9 @@ type AuthApi = AuthState & {
   refreshHousehold: () => Promise<HouseholdDetail>;
   leaveOrDeleteHousehold: () => Promise<void>;
   removeMember: (userId: string) => Promise<void>;
+  createApiToken: (name: string) => Promise<NewApiToken>;
+  listApiTokens: () => Promise<ApiTokenInfo[]>;
+  revokeApiToken: (id: string) => Promise<void>;
   logout: () => void;
 };
 
@@ -111,6 +116,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     await send("DELETE", `/households/members/${userId}`);
   }, []);
 
+  const createApiToken = useCallback(async (name: string) => send<NewApiToken>("POST", "/auth/tokens", { name }), []);
+
+  const listApiTokens = useCallback(async () => send<ApiTokenInfo[]>("GET", "/auth/tokens"), []);
+
+  const revokeApiToken = useCallback(async (id: string) => {
+    await send("DELETE", `/auth/tokens/${id}`);
+  }, []);
+
   const logout = useCallback(() => {
     clearAuthSnapshot();
     clearPantryCache();
@@ -120,7 +133,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <Ctx.Provider
-      value={{ ...state, register, login, createHousehold, joinHousehold, refreshHousehold, leaveOrDeleteHousehold, removeMember, logout }}
+      value={{
+        ...state,
+        register,
+        login,
+        createHousehold,
+        joinHousehold,
+        refreshHousehold,
+        leaveOrDeleteHousehold,
+        removeMember,
+        createApiToken,
+        listApiTokens,
+        revokeApiToken,
+        logout,
+      }}
     >
       {children}
     </Ctx.Provider>
