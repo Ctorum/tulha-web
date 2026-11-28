@@ -25,6 +25,19 @@ export const subscribe = (l: () => void) => {
 };
 export const isOffline = () => offline;
 export const pendingCount = () => queue.length;
+
+/** Logout/troca de conta: descarta a fila pendente em vez de reenviá-la sob
+ *  outro token (operações em aberto pertencem à sessão/tulha anterior). */
+export function resetQueue() {
+  queue = [];
+  inflight = null;
+  try {
+    localStorage.removeItem(QKEY);
+  } catch {
+    // sem armazenamento: nada a limpar
+  }
+  emit();
+}
 export function setOffline(v: boolean) {
   if (offline !== v) {
     offline = v;

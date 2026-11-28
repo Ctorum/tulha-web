@@ -1824,6 +1824,74 @@ input[list]::-webkit-calendar-picker-indicator {
   }
 }
 
+/* ───────── Household toggle (mesmo tratamento visual do theme-toggle, espelhado) ───────── */
+.household-toggle {
+  position: absolute;
+  top: calc(env(safe-area-inset-top) + var(--s-3));
+  left: var(--s-3);
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: var(--tap);
+  height: var(--tap);
+  border-radius: 50%;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--text-muted);
+  text-decoration: none;
+  transition: color 150ms var(--ease-out), background-color 150ms var(--ease-out);
+}
+
+.household-toggle[aria-current="page"] {
+  color: var(--text);
+  background: var(--sunk-2);
+}
+
+.household-toggle-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (hover: hover) {
+  .household-toggle:hover {
+    color: var(--text);
+    background: var(--sunk-2);
+  }
+}
+
+@media (min-width: 960px) {
+  .household-toggle {
+    position: fixed;
+    top: var(--s-5);
+    left: var(--s-3);
+    right: auto;
+    bottom: auto;
+    width: calc(256px - 2 * var(--s-3));
+    z-index: calc(var(--z-nav) + 1);
+    display: flex;
+    justify-content: flex-start;
+    gap: var(--s-3);
+    padding: 0 var(--s-3);
+    height: 44px;
+    border-radius: var(--radius-sm);
+    border-color: transparent;
+    background: transparent;
+    font-size: var(--text-sm);
+    font-weight: 600;
+  }
+
+  .household-toggle-label {
+    position: static;
+    width: auto;
+    height: auto;
+    clip-path: none;
+  }
+}
+
 /* ───────── Consumo ───────── */
 .chart {
   margin: 0;
@@ -1940,4 +2008,244 @@ input[list]::-webkit-calendar-picker-indicator {
   font-variant-numeric: tabular-nums;
   color: var(--text-muted);
   white-space: nowrap;
+}
+
+/* ───────── Auth (login/signup/onboarding) ───────── */
+.main-auth {
+  display: grid;
+  align-content: start;
+  min-height: 100dvh;
+  padding: var(--s-7) var(--gutter) var(--s-6);
+}
+
+.auth-page {
+  width: 100%;
+  max-width: 360px;
+  margin: 0 auto;
+  display: grid;
+  gap: var(--s-6);
+}
+
+.auth-brand {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+}
+
+.auth-brand img {
+  border-radius: 10px;
+  box-shadow: inset 0 -2px 0 var(--brand-strong);
+}
+
+.auth-brand-name {
+  font-family: var(--font-title);
+  font-size: var(--text-lg);
+  color: var(--brand-ink);
+}
+
+.auth-title {
+  font-family: var(--font-title);
+  font-weight: 400;
+  font-size: var(--text-lg);
+  color: var(--text);
+}
+
+.auth-form {
+  display: grid;
+  gap: var(--s-4);
+}
+
+.auth-footer {
+  text-align: center;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+.auth-footer a {
+  color: var(--brand-ink);
+  font-weight: 700;
+}
+
+@media (hover: hover) {
+  .auth-footer a:hover {
+    color: var(--brand-hover);
+  }
+}
+
+/* ───────── Onboarding ───────── */
+.onboard {
+  display: grid;
+  gap: var(--s-6);
+}
+
+.onboard-primary {
+  display: grid;
+  justify-items: center;
+  gap: var(--s-2);
+  text-align: center;
+  padding: var(--s-5) var(--s-4) var(--s-6);
+  border-radius: var(--radius-lg);
+  background: var(--sunk);
+}
+
+.onboard-primary svg {
+  margin-bottom: var(--s-2);
+}
+
+.onboard-primary h2 {
+  font-family: var(--font-title);
+  font-weight: 400;
+  font-size: var(--text-lg);
+  color: var(--brand-ink);
+}
+
+.onboard-primary p {
+  max-width: 34ch;
+  color: var(--text-muted);
+}
+
+.onboard-primary form {
+  display: grid;
+  gap: var(--s-3);
+  width: 100%;
+  max-width: 280px;
+  margin-top: var(--s-2);
+}
+
+.onboard-secondary {
+  display: grid;
+  gap: var(--s-3);
+}
+
+.onboard-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-2);
+  color: var(--text-muted);
+  font-weight: 600;
+  text-align: center;
+  width: 100%;
+}
+
+@media (hover: hover) {
+  .onboard-toggle:hover {
+    color: var(--text);
+  }
+}
+
+.onboard-join {
+  display: grid;
+  gap: var(--s-3);
+}
+
+/* ───────── Household (/tulha) ───────── */
+.tulha-page {
+  display: grid;
+  gap: var(--s-6);
+  padding-bottom: var(--s-6);
+}
+
+.invite-block {
+  display: grid;
+  gap: var(--s-2);
+  padding: var(--s-4);
+  border-radius: var(--radius);
+  background: var(--sunk);
+}
+
+.invite-block p {
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+.invite-code-row {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+}
+
+.invite-code {
+  font-family: var(--font-title);
+  font-size: var(--text-xl);
+  letter-spacing: 0.04em;
+  color: var(--brand-ink);
+}
+
+.member-list {
+  display: grid;
+}
+
+.member-row {
+  display: flex;
+  align-items: center;
+  gap: var(--s-3);
+  min-height: 56px;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.member-row:last-child {
+  border-bottom: 0;
+}
+
+.member-main {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+}
+
+.member-email {
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.member-role {
+  font-size: var(--text-sm);
+  color: var(--text-muted);
+}
+
+.tulha-danger {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* Confirmação de ação destrutiva: mesmo <dialog> do ItemSheet, versão compacta. */
+.confirm-sheet {
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 20px 60px var(--shadow);
+  max-width: 340px;
+  width: calc(100% - var(--gutter) * 2);
+}
+
+.confirm-sheet::backdrop {
+  background: oklch(0.1 0.02 264 / 0.5);
+}
+
+.confirm-body {
+  display: grid;
+  gap: var(--s-4);
+  padding: var(--s-5);
+}
+
+.confirm-body h2 {
+  font-family: var(--font-title);
+  font-weight: 400;
+  font-size: var(--text-lg);
+}
+
+.confirm-body p {
+  color: var(--text-muted);
+}
+
+.confirm-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--s-2);
 }

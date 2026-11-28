@@ -24,14 +24,55 @@ export class ApiError extends Error {
   }
 }
 
+// Sessão (token + usuário + tulha), uma chave só. lib/auth.tsx é o dono do formato;
+// esta camada só lê/escreve o token para anexar no header e limpa tudo num 401.
+const AUTH_KEY = "tulha:auth:v1";
+
+export type AuthUser = { id: string; email: string };
+export type AuthHousehold = { id: string; name: string; role: "owner" | "member"; invite_code?: string };
+export type AuthSnapshot = { token: string; user: AuthUser; household: AuthHousehold | null };
+
+export function getAuthSnapshot(): AuthSnapshot | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = localStorage.getItem(AUTH_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as AuthSnapshot;
+    return parsed?.token ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+export function setAuthSnapshot(snap: AuthSnapshot) {
+  try {
+    localStorage.setItem(AUTH_KEY, JSON.stringify(snap));
+  } catch {
+    // sem armazenamento: a sessão vive só em memória (no React), some ao recarregar
+  }
+}
+
+export function clearAuthSnapshot() {
+  try {
+    localStorage.removeItem(AUTH_KEY);
+  } catch {
+    // ok
+  }
+}
+
 type Envelope<T> = { success: boolean; message: string; data?: T; detail?: string };
 
 export async function send<T = unknown>(method: string, path: string, body?: unknown): Promise<T> {
+  const token = getAuthSnapshot()?.token;
+  const headers: Record<string, string> = {};
+  if (body !== undefined) headers["Content-Type"] = "application/json";
+  if (token) headers["Authorization"] = `Bearer ${token}`;
+
   let res: Response;
   try {
     res = await fetch(API_URL + path, {
       method,
-      headers: body === undefined ? undefined : { "Content-Type": "application/json" },
+      headers: Object.keys(headers).length ? headers : undefined,
       body: body === undefined ? undefined : JSON.stringify(body),
       signal: AbortSignal.timeout(10_000),
     });
@@ -43,6 +84,10 @@ export async function send<T = unknown>(method: string, path: string, body?: unk
     env = (await res.json()) as Envelope<T>;
   } catch {
     // proxy devolvendo HTML, corpo vazio etc.
+  }
+  if (res.status === 401 && token) {
+    clearAuthSnapshot();
+    window.dispatchEvent(new Event("tulha:unauthorized"));
   }
   if (!res.ok || !env || env.success === false) {
     throw new ApiError(res.status || 502, env?.message ?? `Erro ${res.status}`, env?.detail);

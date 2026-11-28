@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Atkinson_Hyperlegible_Next, Young_Serif } from "next/font/google";
-import { PantryProvider } from "@/lib/pantry";
-import { ItemSheet, Nav, StorageNotice, Toast } from "@/components/shell";
+import { AuthProvider } from "@/lib/auth";
+import { AppShell } from "@/components/app-shell";
 import { ThemeToggle, themeScript } from "@/components/theme-toggle";
 import "./globals.css";
 
@@ -36,21 +36,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       </head>
       {/* extensões (Grammarly etc.) injetam atributos no body antes da hidratação */}
       <body suppressHydrationWarning>
-        <PantryProvider>
+        <AuthProvider>
           <a href="#conteudo" className="skip-link">
             Pular para o conteúdo
           </a>
           <div className="app">
             <ThemeToggle />
-            <Nav />
-            <main id="conteudo" className="main">
-              <StorageNotice />
-              {children}
-            </main>
+            <AppShell>{children}</AppShell>
           </div>
-          <ItemSheet />
-          <Toast />
-        </PantryProvider>
+        </AuthProvider>
       </body>
     </html>
   );
