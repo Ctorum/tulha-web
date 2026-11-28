@@ -1,10 +1,3 @@
-// Fila de operações pendentes. Cada commit vira PUT/DELETE; se a API não responder, a operação fica
-// no localStorage e é reenviada em ordem. Nunca descarta dado por falha de rede.
-//
-// ponytail: última escrita vence. Sem merge entre aparelhos nem versionamento: dois aparelhos
-// editando o mesmo item offline ao mesmo tempo sobrescrevem um ao outro. Se virar problema,
-// mandar updated_at no PUT e resolver conflito no servidor (If-Unmodified-Since).
-
 import { ApiError, entryToApi, itemToApi, send, type ConsumeEvent } from "./api";
 import type { ListEntry, Item } from "./pantry";
 
@@ -26,16 +19,12 @@ export const subscribe = (l: () => void) => {
 export const isOffline = () => offline;
 export const pendingCount = () => queue.length;
 
-/** Logout/troca de conta: descarta a fila pendente em vez de reenviá-la sob
- *  outro token (operações em aberto pertencem à sessão/tulha anterior). */
 export function resetQueue() {
   queue = [];
   inflight = null;
   try {
     localStorage.removeItem(QKEY);
-  } catch {
-    // sem armazenamento: nada a limpar
-  }
+  } catch {}
   emit();
 }
 export function setOffline(v: boolean) {
@@ -48,9 +37,7 @@ export function setOffline(v: boolean) {
 function persist() {
   try {
     localStorage.setItem(QKEY, JSON.stringify(queue));
-  } catch {
-    // sem armazenamento: a fila vive só em memória
-  }
+  } catch {}
 }
 
 export function loadQueue() {
@@ -62,8 +49,6 @@ export function loadQueue() {
   }
 }
 
-/** Coalesce por recurso: a última operação substitui a anterior na mesma posição (mantém a ordem
- *  item -> lista). Um evento ainda não enviado que é desfeito simplesmente some. */
 export function enqueue(op: Op) {
   const idx = queue.findIndex((o) => o.key === op.key && o !== inflight);
   if (idx < 0) queue.push(op);
@@ -81,8 +66,6 @@ export function dequeueEvent(id: string) {
   enqueue({ key: `evt:${id}`, method: "DELETE", path: `/events/${id}` });
 }
 
-/** Diff por id. Ordem importa para a API: itens novos antes das entradas que os citam, e
- *  itens removidos só depois de as entradas deixarem de citá-los. */
 export function enqueueDiff(prev: { items: Item[]; list: ListEntry[] }, next: { items: Item[]; list: ListEntry[] }) {
   const changed = <T extends { id: string }>(a: T[], b: T[]) => {
     const old = new Map(a.map((x) => [x.id, JSON.stringify(x)]));
@@ -103,8 +86,6 @@ export function enqueueDiff(prev: { items: Item[]; list: ListEntry[] }, next: { 
   it.del.forEach((i) => del("items", i.id));
 }
 
-/** Envia a fila em ordem. Para na primeira falha de rede. Rejeição definitiva (4xx) descarta só
- *  aquela operação, senão a fila travaria para sempre. */
 export async function flush(): Promise<void> {
   if (running) {
     again = true;

@@ -1,14 +1,9 @@
-// Cliente da API do Tulha. Envelope: {success, message, data?, detail?}. JSON em snake_case.
-// Todo o mapeamento snake_case <-> camelCase vive aqui.
-
 import { PLACES, SECTIONS, type Item, type ListEntry, type Place, type Section } from "./pantry";
 
-// Sem env: a API fica no mesmo host em que a página foi aberta (localhost ou IP da rede de casa), porta 8081.
 export const API_URL = (
   process.env.NEXT_PUBLIC_API_URL ?? (typeof window === "undefined" ? "http://localhost:8081" : `http://${window.location.hostname}:8081`)
 ).replace(/\/+$/, "");
 
-/** status 0 = sem resposta (offline, DNS, timeout, CORS). */
 export class ApiError extends Error {
   constructor(
     public status: number,
@@ -18,14 +13,11 @@ export class ApiError extends Error {
     super(message);
     this.name = "ApiError";
   }
-  /** Vale tentar de novo depois? Falha de rede, servidor com problema ou limite de taxa. */
   get retryable() {
     return this.status === 0 || this.status >= 500 || this.status === 408 || this.status === 429;
   }
 }
 
-// Sessão (token + usuário + tulha), uma chave só. lib/auth.tsx é o dono do formato;
-// esta camada só lê/escreve o token para anexar no header e limpa tudo num 401.
 const AUTH_KEY = "tulha:auth:v1";
 
 export type AuthUser = { id: string; email: string };
@@ -47,17 +39,13 @@ export function getAuthSnapshot(): AuthSnapshot | null {
 export function setAuthSnapshot(snap: AuthSnapshot) {
   try {
     localStorage.setItem(AUTH_KEY, JSON.stringify(snap));
-  } catch {
-    // sem armazenamento: a sessão vive só em memória (no React), some ao recarregar
-  }
+  } catch {}
 }
 
 export function clearAuthSnapshot() {
   try {
     localStorage.removeItem(AUTH_KEY);
-  } catch {
-    // ok
-  }
+  } catch {}
 }
 
 type Envelope<T> = { success: boolean; message: string; data?: T; detail?: string };
@@ -82,9 +70,7 @@ export async function send<T = unknown>(method: string, path: string, body?: unk
   let env: Envelope<T> | null = null;
   try {
     env = (await res.json()) as Envelope<T>;
-  } catch {
-    // proxy devolvendo HTML, corpo vazio etc.
-  }
+  } catch {}
   if (res.status === 401 && token) {
     clearAuthSnapshot();
     window.dispatchEvent(new Event("tulha:unauthorized"));
@@ -115,7 +101,6 @@ type ApiEntry = {
   expires: string | null;
 };
 
-// Valor desconhecido vindo do servidor não pode quebrar a tela.
 const place = (p: string): Place => (PLACES.some((x) => x.id === p) ? (p as Place) : "armario");
 const section = (s: string): Section => ((SECTIONS as readonly string[]).includes(s) ? (s as Section) : "Mercearia");
 

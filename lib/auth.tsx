@@ -1,12 +1,5 @@
 "use client";
 
-// Sessão do usuário: login/cadastro, criar ou entrar numa tulha, e o estado atual
-// (token + usuário + tulha), persistido em localStorage por lib/api.ts.
-//
-// Vários endpoints devolvem um token novo (ele carrega household_id/role) — este
-// módulo sempre troca a sessão inteira pelo que a API devolveu, nunca reaproveita
-// um token velho.
-
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { clearPantryCache } from "./pantry";
 import { resetQueue } from "./sync";
@@ -24,7 +17,7 @@ export type Member = { user_id: string; email: string; role: "owner" | "member";
 export type HouseholdDetail = AuthHousehold & { members: Member[] };
 
 type AuthState = {
-  ready: boolean; // true depois de ler o localStorage (evita piscar tela errada no 1º paint)
+  ready: boolean;
   token: string | null;
   user: AuthUser | null;
   household: AuthHousehold | null;
@@ -40,7 +33,6 @@ type AuthApi = AuthState & {
   createHousehold: (name: string) => Promise<void>;
   joinHousehold: (code: string) => Promise<void>;
   refreshHousehold: () => Promise<HouseholdDetail>;
-  /** Dono: apaga a tulha inteira. Membro: sai sozinho (remove a própria participação). */
   leaveOrDeleteHousehold: () => Promise<void>;
   removeMember: (userId: string) => Promise<void>;
   logout: () => void;

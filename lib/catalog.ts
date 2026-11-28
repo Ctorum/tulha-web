@@ -1,7 +1,3 @@
-// Catálogo de itens conhecidos da casa. Cada um tem ícone em /icons/items/<slug>.png (1024×1024).
-// Item fora do catálogo usa o ícone da seção: /icons/sections/<slug-da-seção>.png.
-// Formato de cada linha: "slug|Nome|unidade|apelido, apelido".
-
 import type { Section } from "./pantry";
 
 export type CatalogItem = { slug: string; name: string; section: Section; unit: string; aliases: string[] };

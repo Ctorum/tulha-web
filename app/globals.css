@@ -1,6 +1,4 @@
-/* ───────── Tokens ───────── */
 :root {
-  /* Enamel blue (panela de ágata). The committed brand color. */
   --enamel-900: oklch(0.27 0.08 264);
   --enamel-800: oklch(0.33 0.11 264);
   --enamel-700: oklch(0.42 0.14 264);
@@ -8,13 +6,11 @@
   --enamel-200: oklch(0.88 0.04 264);
   --enamel-100: oklch(0.94 0.02 264);
 
-  /* Paper (rótulo de pote) */
   --paper-50: oklch(0.985 0.008 92);
   --paper-100: oklch(0.965 0.012 92);
   --paper-200: oklch(0.93 0.018 90);
   --paper-300: oklch(0.86 0.022 88);
 
-  /* Ink: neutrals tinted toward the enamel */
   --ink-900: oklch(0.24 0.04 264);
   --ink-700: oklch(0.38 0.035 264);
   --ink-500: oklch(0.5 0.025 264);
@@ -25,7 +21,6 @@
   --brick-600: oklch(0.5 0.16 32);
   --brick-100: oklch(0.95 0.03 32);
 
-  /* Semantic */
   --bg: var(--paper-50);
   --surface: var(--paper-50);
   --sunk: var(--paper-100);
@@ -66,7 +61,6 @@
   --ill-leaf: oklch(0.72 0.1 140);
   --ill-bread: oklch(0.78 0.1 72);
 
-  /* Type */
   --font-ui: var(--font-body), system-ui, sans-serif;
   --font-title: var(--font-display), Georgia, serif;
   --text-xs: 0.8125rem;
@@ -75,7 +69,6 @@
   --text-lg: 1.375rem;
   --text-xl: 2.25rem;
 
-  /* Space (4pt) */
   --s-1: 4px;
   --s-2: 8px;
   --s-3: 12px;
@@ -98,7 +91,6 @@
   --z-nav: 200;
   --z-toast: 500;
 
-  /* Agateware speckles */
   --speckle:
     radial-gradient(circle at 12% 22%, var(--speck) 0 1.6px, transparent 2.2px),
     radial-gradient(circle at 34% 68%, var(--speck) 0 1px, transparent 1.6px),
@@ -113,7 +105,6 @@
 }
 
 
-/* Escuro: o lado de dentro da panela de ágata. Azul-esmalte fundo, papel vira tinta. */
 :root[data-theme="dark"] {
   --bg: oklch(0.2 0.035 264);
   --surface: oklch(0.23 0.04 264);
@@ -147,7 +138,6 @@
   color-scheme: dark;
 }
 
-/* ───────── Base ───────── */
 *,
 *::before,
 *::after {
@@ -246,7 +236,6 @@ a {
   transform: none;
 }
 
-/* ───────── App frame ───────── */
 .app {
   min-height: 100dvh;
 }
@@ -261,7 +250,6 @@ a {
   gap: var(--s-6);
 }
 
-/* ───────── Band (header) ───────── */
 .band {
   padding: calc(env(safe-area-inset-top) + var(--s-6)) var(--gutter) var(--s-4);
   display: grid;
@@ -339,7 +327,6 @@ a {
   white-space: nowrap;
 }
 
-/* ───────── Stats strip ───────── */
 .stats {
   background: var(--sunk);
   border-block: 1px solid var(--line-soft);
@@ -401,7 +388,6 @@ a {
   }
 }
 
-/* ───────── Chips ───────── */
 .chips {
   display: flex;
   gap: var(--s-2);
@@ -438,7 +424,6 @@ a {
   opacity: 0.75;
 }
 
-/* ───────── Shelves & rows ───────── */
 .shelf {
   display: grid;
   gap: var(--s-2);
@@ -483,7 +468,6 @@ a {
   border-top: 1px solid var(--line-soft);
 }
 
-/* Thumbnail tile with the section drawing */
 .thumb {
   display: grid;
   place-items: center;
@@ -506,7 +490,6 @@ a {
   color: var(--text-faint);
 }
 
-/* Pantry row: thumb | name | cells | stepper. Cells collapse into a meta line on phones. */
 .row.row-item {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;
@@ -676,7 +659,6 @@ a {
   }
 }
 
-/* Stepper */
 .stepper {
   display: inline-flex;
   align-items: center;
@@ -762,7 +744,6 @@ a {
   width: 4ch;
 }
 
-/* Expiring rows */
 .row-expiring {
   flex-wrap: wrap;
 }
@@ -782,7 +763,6 @@ a {
   }
 }
 
-/* ───────── Buttons ───────── */
 .btn {
   display: inline-flex;
   align-items: center;
@@ -860,7 +840,6 @@ a {
   }
 }
 
-/* ───────── Checklist ───────── */
 .check {
   flex: 1;
   min-width: 0;
@@ -963,7 +942,6 @@ a {
   flex-shrink: 0;
 }
 
-/* ───────── Forms ───────── */
 .input {
   width: 100%;
   min-height: 48px;
@@ -974,7 +952,6 @@ a {
   color: var(--text);
 }
 
-/* Datalist inputs: no dropdown arrow, suggestions still appear while typing */
 input[list]::-webkit-calendar-picker-indicator {
   display: none !important;
 }
@@ -1044,8 +1021,6 @@ input[list]::-webkit-calendar-picker-indicator {
   font-weight: 600;
 }
 
-/* Busca de ingrediente: painel de resultados em fluxo normal, nunca flutuante
-   (a gaveta já rola, e um dropdown position:absolute cortaria/desalinharia). */
 .combobox:has(.combobox-results) .input {
   border-bottom-left-radius: 0;
   border-bottom-right-radius: 0;
@@ -1246,7 +1221,6 @@ input[list]::-webkit-calendar-picker-indicator {
   margin-bottom: var(--s-1);
 }
 
-/* ───────── Sheet ───────── */
 .sheet {
   width: 100%;
   max-width: 100%;
@@ -1352,7 +1326,6 @@ input[list]::-webkit-calendar-picker-indicator {
   margin-right: auto;
 }
 
-/* ───────── Nav ───────── */
 .nav {
   position: fixed;
   inset: auto 0 0;
@@ -1458,7 +1431,6 @@ input[list]::-webkit-calendar-picker-indicator {
   }
 }
 
-/* ───────── Empty & loading ───────── */
 .empty {
   display: grid;
   justify-items: center;
@@ -1506,7 +1478,6 @@ input[list]::-webkit-calendar-picker-indicator {
   }
 }
 
-/* ───────── Toast & notices ───────── */
 .toast-region {
   position: fixed;
   left: 0;
@@ -1571,7 +1542,6 @@ input[list]::-webkit-calendar-picker-indicator {
   color: var(--soon);
 }
 
-/* ───────── Wider screens ───────── */
 @media (min-width: 640px) {
   :root {
     --gutter: 32px;
@@ -1816,8 +1786,6 @@ input[list]::-webkit-calendar-picker-indicator {
   flex-shrink: 0;
 }
 
-/* ───────── Tema ───────── */
-/* Abaixo de 960px rola junto com a página (no topo, à direita do título); a partir daí fica no rodapé da barra lateral. */
 .app {
   position: relative;
 }
@@ -1895,7 +1863,6 @@ input[list]::-webkit-calendar-picker-indicator {
   }
 }
 
-/* ───────── Household toggle (mesmo tratamento visual do theme-toggle, espelhado) ───────── */
 .household-toggle {
   position: absolute;
   top: calc(env(safe-area-inset-top) + var(--s-3));
@@ -1963,7 +1930,6 @@ input[list]::-webkit-calendar-picker-indicator {
   }
 }
 
-/* ───────── Consumo ───────── */
 .chart {
   margin: 0;
   display: grid;
@@ -2081,7 +2047,6 @@ input[list]::-webkit-calendar-picker-indicator {
   white-space: nowrap;
 }
 
-/* ───────── Auth (login/signup/onboarding) ───────── */
 .main-auth {
   display: grid;
   align-content: start;
@@ -2143,7 +2108,6 @@ input[list]::-webkit-calendar-picker-indicator {
   }
 }
 
-/* ───────── Onboarding ───────── */
 .onboard {
   display: grid;
   gap: var(--s-6);
@@ -2210,7 +2174,6 @@ input[list]::-webkit-calendar-picker-indicator {
   gap: var(--s-3);
 }
 
-/* ───────── Household (/tulha) ───────── */
 .tulha-page {
   display: grid;
   gap: var(--s-6);
@@ -2282,7 +2245,6 @@ input[list]::-webkit-calendar-picker-indicator {
   justify-content: flex-end;
 }
 
-/* Confirmação de ação destrutiva: mesmo <dialog> do ItemSheet, versão compacta. */
 .confirm-sheet {
   margin: auto;
   padding: 0;

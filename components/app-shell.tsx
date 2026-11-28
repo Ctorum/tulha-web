@@ -1,10 +1,5 @@
 "use client";
 
-// Decide o que mostrar com base na sessão: login/cadastro/onboarding sem nav nem
-// sincronização, ou o app inteiro (Nav + PantryProvider) uma vez que a pessoa tem
-// uma tulha. Também redireciona quem está no lugar errado (sem sessão tentando ver
-// a despensa, com sessão tentando ver o login, etc).
-
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect } from "react";
 import { useAuth } from "@/lib/auth";
@@ -33,15 +28,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     if (PUBLIC_PATHS.has(pathname) || pathname === ONBOARDING_PATH) router.replace("/");
   }, [ready, token, household, pathname, router]);
 
-  // Antes de ler o localStorage não dá pra saber qual tela mostrar; nada pisca.
   if (!ready) return null;
 
-  // `children` é a página da rota atual, que no caso de "/" (Despensa) usa
-  // usePantry() — chamar esse hook fora do <PantryProvider> abaixo quebra a
-  // renderização inteira. Então enquanto a sessão não autoriza a rota atual,
-  // não renderiza `children` de jeito nenhum: mostra só a própria tela de
-  // auth/onboarding (que não usa o hook) ou nada, enquanto o efeito acima
-  // redireciona.
   if (!token) {
     if (PUBLIC_PATHS.has(pathname)) {
       return (

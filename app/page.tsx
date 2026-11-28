@@ -35,7 +35,6 @@ export default function PantryPage() {
     <>
       <header className="band">
         <div className="band-head">
-          {/* state only exists after mount, so the date is read on the client, never at prerender */}
           <p className="band-eyebrow">{state ? capitalize(TODAY.format(new Date())) : "\u00a0"}</p>
           <h1 className="band-title">Despensa</h1>
         </div>
