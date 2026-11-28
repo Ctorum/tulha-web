@@ -49,6 +49,10 @@ const LOCAL_CONFIG_SNIPPET = `{
   }
 }`;
 
+const CODEX_CONFIG_SNIPPET = `[mcp_servers.tulha]
+url = "https://mcp.tulha.scopev.com.br/mcp"
+bearer_token_env_var = "TULHA_MCP_TOKEN"`;
+
 export default function HouseholdPage() {
   const { user, household, refreshHousehold, removeMember, leaveOrDeleteHousehold, createApiToken, listApiTokens, revokeApiToken, logout } =
     useAuth();
@@ -329,6 +333,37 @@ export default function HouseholdPage() {
                           Em <code>~/.gemini/settings.json</code>, cole isto (troque o email e a senha pelos seus).
                         </p>
                         <CopyBlock code={LOCAL_CONFIG_SNIPPET} />
+                      </div>
+                    </details>
+
+                    <details className="more connect-item">
+                      <summary>
+                        <span>ChatGPT</span>
+                      </summary>
+                      <div className="more-body">
+                        <p className="tokens-hint">
+                          Em{" "}
+                          <a className="inline-link" href="https://chatgpt.com/plugins" target="_blank" rel="noreferrer">
+                            chatgpt.com/plugins
+                          </a>
+                          , no "+", escolha "Add custom MCP server", cole a URL abaixo e, quando pedir autenticação, use um dos tokens
+                          gerados aqui em cima. Só em contas Business, Enterprise/Edu ou Pro (este último com permissão limitada) — não
+                          aparece no Free, Plus nem no celular.
+                        </p>
+                        <CopyBlock code="https://mcp.tulha.scopev.com.br/mcp" />
+                      </div>
+                    </details>
+
+                    <details className="more connect-item">
+                      <summary>
+                        <span>Codex</span>
+                      </summary>
+                      <div className="more-body">
+                        <p className="tokens-hint">
+                          Exporte um dos tokens gerados aqui em cima como variável de ambiente (ex.: <code>export TULHA_MCP_TOKEN=...</code>
+                          ) e cole isto em <code>~/.codex/config.toml</code>.
+                        </p>
+                        <CopyBlock code={CODEX_CONFIG_SNIPPET} />
                       </div>
                     </details>
 

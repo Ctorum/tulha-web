@@ -2321,6 +2321,12 @@ input[list]::-webkit-calendar-picker-indicator {
   padding-top: var(--s-3);
 }
 
+.inline-link {
+  color: var(--brand-ink);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 .connect-title {
   font-family: var(--font-ui);
   font-weight: 700;
