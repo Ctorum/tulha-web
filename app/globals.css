@@ -2313,6 +2313,69 @@ input[list]::-webkit-calendar-picker-indicator {
   white-space: nowrap;
 }
 
+.connect-list {
+  display: grid;
+  gap: 0;
+  margin-top: var(--s-2);
+  border-top: 1px solid var(--line-soft);
+  padding-top: var(--s-3);
+}
+
+.connect-title {
+  font-family: var(--font-ui);
+  font-weight: 700;
+  font-size: var(--text-xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin: 0 0 var(--s-2);
+}
+
+.connect-item {
+  border-top: 0;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.connect-item:last-child {
+  border-bottom: 0;
+}
+
+.connect-item summary {
+  min-height: 44px;
+}
+
+.code-row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s-2);
+  flex-wrap: wrap;
+}
+
+.code-block {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: var(--s-3);
+  border-radius: var(--radius-sm);
+  background: var(--sunk);
+  border: 1px solid var(--line-soft);
+  overflow-x: auto;
+}
+
+.code-block code {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: var(--text-sm);
+  color: var(--text);
+  white-space: pre;
+}
+
+.code-copied {
+  align-self: center;
+  font-size: var(--text-xs);
+  font-weight: 700;
+  color: var(--brand-ink);
+}
+
 .confirm-sheet {
   margin: auto;
   padding: 0;

@@ -12,6 +12,41 @@ function fmtDate(iso: string) {
   return new Date(iso).toLocaleDateString("pt-BR");
 }
 
+function CopyBlock({ code }: { code: string }) {
+  const [copied, setCopied] = useState(false);
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(code);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {}
+  }
+  return (
+    <div className="code-row">
+      <pre className="code-block">
+        <code>{code}</code>
+      </pre>
+      <button type="button" className="icon-btn" aria-label="Copiar" onClick={() => void copy()}>
+        <IconCopy size={18} />
+      </button>
+      {copied && <span className="code-copied">Copiado!</span>}
+    </div>
+  );
+}
+
+const LOCAL_CONFIG_SNIPPET = `{
+  "mcpServers": {
+    "tulha": {
+      "command": "npx",
+      "args": ["-y", "github:Ctorum/tulha-mcp"],
+      "env": {
+        "TULHA_EMAIL": "seu@email.com",
+        "TULHA_PASSWORD": "sua-senha"
+      }
+    }
+  }
+}`;
+
 export default function HouseholdPage() {
   const { user, household, refreshHousehold, removeMember, leaveOrDeleteHousehold, createApiToken, listApiTokens, revokeApiToken, logout } =
     useAuth();
@@ -255,6 +290,61 @@ export default function HouseholdPage() {
                       Gerar token
                     </button>
                   </form>
+
+                  <div className="connect-list">
+                    <h3 className="connect-title">Como conectar</h3>
+                    <details className="more connect-item">
+                      <summary>
+                        <span>Plugin do Claude Code</span>
+                      </summary>
+                      <div className="more-body">
+                        <p className="tokens-hint">
+                          O jeito mais rápido. Na instalação ele pede o email e a senha dessa conta — ficam guardados com segurança pelo
+                          próprio Claude Code, nunca passam por aqui.
+                        </p>
+                        <CopyBlock code={"/plugin marketplace add Ctorum/tulha-mcp\n/plugin install tulha@tulha-mcp"} />
+                      </div>
+                    </details>
+
+                    <details className="more connect-item">
+                      <summary>
+                        <span>Claude Desktop</span>
+                      </summary>
+                      <div className="more-body">
+                        <p className="tokens-hint">
+                          Em Ajustes → Developer → Edit Config, cole isto (troque o email e a senha pelos seus) e reinicie o app.
+                        </p>
+                        <CopyBlock code={LOCAL_CONFIG_SNIPPET} />
+                      </div>
+                    </details>
+
+                    <details className="more connect-item">
+                      <summary>
+                        <span>Gemini CLI</span>
+                      </summary>
+                      <div className="more-body">
+                        <p className="tokens-hint">
+                          Em <code>~/.gemini/settings.json</code>, cole isto (troque o email e a senha pelos seus).
+                        </p>
+                        <CopyBlock code={LOCAL_CONFIG_SNIPPET} />
+                      </div>
+                    </details>
+
+                    <details className="more connect-item">
+                      <summary>
+                        <span>Outro (claude.ai, Gemini, etc.)</span>
+                      </summary>
+                      <div className="more-body">
+                        <p className="tokens-hint">
+                          Pra ferramentas que só aceitam um endereço remoto (conectores do claude.ai, Developer Mode do Gemini): use a URL
+                          abaixo com um dos tokens gerados aqui em cima no cabeçalho <code>Authorization</code>. Sem email, sem senha —
+                          só o token.
+                        </p>
+                        <CopyBlock code="https://mcp.tulha.scopev.com.br/mcp" />
+                        <CopyBlock code="Authorization: Bearer <seu token>" />
+                      </div>
+                    </details>
+                  </div>
                 </>
               )}
             </section>
