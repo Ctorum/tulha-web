@@ -105,6 +105,16 @@ function load(): State | null {
   return Array.isArray(parsed.items) && Array.isArray(parsed.list) ? parsed : null;
 }
 
+/** Logout/troca de conta: descarta o cache local para a próxima sessão não
+ *  herdar a despensa de outra tulha neste aparelho. */
+export function clearPantryCache() {
+  try {
+    localStorage.removeItem(KEY);
+  } catch {
+    // sem armazenamento: nada a limpar
+  }
+}
+
 /** Puts an item on the list when it runs low, unless it's already there. */
 function ensureListed(list: ListEntry[], item: Item): ListEntry[] {
   if (item.qty > item.min && item.qty > 0) return list;

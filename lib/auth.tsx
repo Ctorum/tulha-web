@@ -8,6 +8,8 @@
 // um token velho.
 
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
+import { clearPantryCache } from "./pantry";
+import { resetQueue } from "./sync";
 import {
   clearAuthSnapshot,
   getAuthSnapshot,
@@ -108,6 +110,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     } else {
       await send("DELETE", "/households/me");
     }
+    clearPantryCache();
+    resetQueue();
     apply({ token: state.token, user: state.user, household: null });
   }, [state.household, state.user, state.token, apply]);
 
@@ -117,6 +121,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const logout = useCallback(() => {
     clearAuthSnapshot();
+    clearPantryCache();
+    resetQueue();
     setState(fromSnapshot(null));
   }, []);
 
