@@ -36,12 +36,36 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   // Antes de ler o localStorage não dá pra saber qual tela mostrar; nada pisca.
   if (!ready) return null;
 
-  if (!token || !household) {
-    return (
-      <main id="conteudo" className="main main-auth">
-        {children}
-      </main>
-    );
+  // `children` é a página da rota atual, que no caso de "/" (Despensa) usa
+  // usePantry() — chamar esse hook fora do <PantryProvider> abaixo quebra a
+  // renderização inteira. Então enquanto a sessão não autoriza a rota atual,
+  // não renderiza `children` de jeito nenhum: mostra só a própria tela de
+  // auth/onboarding (que não usa o hook) ou nada, enquanto o efeito acima
+  // redireciona.
+  if (!token) {
+    if (PUBLIC_PATHS.has(pathname)) {
+      return (
+        <main id="conteudo" className="main main-auth">
+          {children}
+        </main>
+      );
+    }
+    return null;
+  }
+
+  if (!household) {
+    if (pathname === ONBOARDING_PATH) {
+      return (
+        <main id="conteudo" className="main main-auth">
+          {children}
+        </main>
+      );
+    }
+    return null;
+  }
+
+  if (PUBLIC_PATHS.has(pathname) || pathname === ONBOARDING_PATH) {
+    return null;
   }
 
   return (
