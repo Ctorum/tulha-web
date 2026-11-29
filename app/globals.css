@@ -1905,10 +1905,10 @@ input[list]::-webkit-calendar-picker-indicator {
 @media (min-width: 960px) {
   .household-toggle {
     position: fixed;
-    top: var(--s-5);
+    top: auto;
     left: var(--s-3);
     right: auto;
-    bottom: auto;
+    bottom: calc(var(--s-5) + var(--tap) + var(--s-2));
     width: calc(256px - 2 * var(--s-3));
     z-index: calc(var(--z-nav) + 1);
     display: flex;
