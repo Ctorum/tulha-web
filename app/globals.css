@@ -2055,6 +2055,13 @@ input[list]::-webkit-calendar-picker-indicator {
   padding: var(--s-7) var(--gutter) var(--s-6);
 }
 
+@media (min-width: 960px) {
+  .main-auth {
+    grid-column: 1 / -1;
+    align-content: center;
+  }
+}
+
 .auth-page {
   width: 100%;
   max-width: 360px;
