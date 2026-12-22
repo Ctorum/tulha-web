@@ -17,13 +17,14 @@ import {
 } from "@/lib/pantry";
 import { CATALOG, type CatalogItem } from "@/lib/catalog";
 import { QtyField, fmtQty } from "./qty-field";
-import { IconAlert, IconBars, IconClock, IconList, IconMinus, IconPlus, IconShelf, IconTrash } from "./icons";
+import { IconAlert, IconBars, IconBook, IconClock, IconList, IconMinus, IconPlus, IconShelf, IconTrash } from "./icons";
 import { ItemIcon } from "./item-icon";
 
 const LINKS = [
   { href: "/", label: "Despensa", Icon: IconShelf },
   { href: "/vence", label: "Vence logo", Icon: IconClock },
   { href: "/lista", label: "Lista", Icon: IconList },
+  { href: "/receitas", label: "Receitas", Icon: IconBook },
   { href: "/consumo", label: "Consumo", Icon: IconBars },
 ];
 
@@ -133,15 +134,15 @@ type Draft = {
 
 const EMPTY: Draft = { name: "", place: "armario", qty: 1, unit: "un", expires: "", min: 0, section: "Mercearia" };
 
-const norm = (s: string) => s.normalize("NFD").replace(/\p{Diacritic}/gu, "").trim().toLowerCase();
+export const norm = (s: string) => s.normalize("NFD").replace(/\p{Diacritic}/gu, "").trim().toLowerCase();
 
 const CATALOG_INDEX = new Map<string, CatalogItem>();
 for (const c of CATALOG) for (const n of [c.name, ...c.aliases]) if (!CATALOG_INDEX.has(norm(n))) CATALOG_INDEX.set(norm(n), c);
 
-type SearchHit = { key: string; name: string; section: Section; unit: string; known?: { qty: number } };
+export type SearchHit = { key: string; name: string; section: Section; unit: string; known?: { qty: number } };
 const MAX_HITS = 8;
 
-function searchIngredients(query: string, known: Item[]): SearchHit[] {
+export function searchIngredients(query: string, known: Item[]): SearchHit[] {
   const q = norm(query);
   if (!q) return [];
   const hits: SearchHit[] = [];
