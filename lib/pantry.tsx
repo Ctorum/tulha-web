@@ -49,14 +49,41 @@ export type ListEntry = {
   expires?: string;
 };
 
-type State = { items: Item[]; list: ListEntry[] };
-type Toast = { id: number; message: string; undo?: State; eventId?: string };
+export type Ingredient = { name: string; qty: number; unit: string; itemId?: string };
 
-const KEY = "tulha:v2";
+export type Recipe = {
+  id: string;
+  name: string;
+  servings: number;
+  instructions: string;
+  ingredients: Ingredient[];
+};
+
+export type MissingIngredient = Ingredient & { have: number; missing: number };
+
+type State = { items: Item[]; list: ListEntry[]; recipes: Recipe[] };
+type Toast = { id: number; message: string; undo?: State; eventIds?: string[] };
+
+const KEY = "tulha:v3";
 
 export const newItemId = () => typeid("item").toString();
 export const newEntryId = () => typeid("list").toString();
+export const newRecipeId = () => typeid("recipe").toString();
 const newEventId = () => typeid("evt").toString();
+
+export function missingIngredients(recipe: Recipe, items: Item[]): MissingIngredient[] {
+  const missing: MissingIngredient[] = [];
+  for (const ing of recipe.ingredients) {
+    const item = (ing.itemId ? items.find((i) => i.id === ing.itemId) : undefined) ?? items.find((i) => i.name.toLowerCase() === ing.name.toLowerCase());
+    const have = item?.qty ?? 0;
+    if (have < ing.qty) missing.push({ ...ing, have, missing: +(ing.qty - have).toFixed(2) });
+  }
+  return missing;
+}
+
+export function canCook(recipe: Recipe, items: Item[]): boolean {
+  return missingIngredients(recipe, items).length === 0;
+}
 
 export function isoDate(d: Date) {
   const m = String(d.getMonth() + 1).padStart(2, "0");
@@ -99,7 +126,7 @@ function load(): State | null {
   const raw = localStorage.getItem(KEY);
   if (!raw) return null;
   const parsed = JSON.parse(raw) as State;
-  return Array.isArray(parsed.items) && Array.isArray(parsed.list) ? parsed : null;
+  return Array.isArray(parsed.items) && Array.isArray(parsed.list) && Array.isArray(parsed.recipes) ? parsed : null;
 }
 
 export function clearPantryCache() {
@@ -108,7 +135,7 @@ export function clearPantryCache() {
   } catch {}
 }
 
-function ensureListed(list: ListEntry[], item: Item): ListEntry[] {
+export function ensureListed(list: ListEntry[], item: Item): ListEntry[] {
   if (item.qty > item.min && item.qty > 0) return list;
   if (list.some((e) => e.itemId === item.id && !e.checked)) return list;
   return [...list, { id: newEntryId(), name: item.name, section: item.section, itemId: item.id, qty: 1, checked: false }];
@@ -190,11 +217,11 @@ function useStore() {
   }, []);
 
   const commit = useCallback(
-    (fn: (s: State) => State, message?: string, eventId?: string) => {
+    (fn: (s: State) => State, message?: string, eventIds?: string[]) => {
       const prev = stateRef.current;
       if (!prev) return;
       apply(prev, fn(prev));
-      if (message) setToast({ id: Date.now(), message, undo: prev, eventId });
+      if (message) setToast({ id: Date.now(), message, undo: prev, eventIds });
     },
     [apply],
   );
@@ -203,7 +230,7 @@ function useStore() {
     const t = toastRef.current;
     const cur = stateRef.current;
     if (t?.undo && cur) apply(cur, t.undo);
-    if (t?.eventId) sync.dequeueEvent(t.eventId);
+    t?.eventIds?.forEach(sync.dequeueEvent);
     setToast(null);
   }, [apply]);
 
@@ -212,8 +239,8 @@ function useStore() {
       commit((s) => {
         const items = s.items.map((i) => (i.id === id ? { ...i, qty: Math.max(0, +(i.qty + delta).toFixed(2)) } : i));
         const item = items.find((i) => i.id === id)!;
-        return { items, list: delta < 0 ? ensureListed(s.list, item) : s.list };
-      }, undefined),
+        return { ...s, items, list: delta < 0 ? ensureListed(s.list, item) : s.list };
+      }),
     [commit],
   );
 
@@ -233,8 +260,8 @@ function useStore() {
       const eventId = logEvent(item, "used", 1);
       commit((st) => {
         const items = st.items.map((i) => (i.id === id ? { ...i, qty: left } : i));
-        return { items, list: ensureListed(st.list, items.find((i) => i.id === id)!) };
-      }, message, eventId);
+        return { ...st, items, list: ensureListed(st.list, items.find((i) => i.id === id)!) };
+      }, message, [eventId]);
     },
     [commit],
   );
@@ -248,8 +275,8 @@ function useStore() {
       commit((st) => {
         const items = st.items.map((i) => (i.id === id ? { ...i, qty } : i));
         const next = items.find((i) => i.id === id)!;
-        return { items, list: qty < item.qty ? ensureListed(st.list, next) : st.list };
-      }, message, eventId);
+        return { ...st, items, list: qty < item.qty ? ensureListed(st.list, next) : st.list };
+      }, message, eventId ? [eventId] : undefined);
     },
     [commit],
   );
@@ -263,8 +290,8 @@ function useStore() {
       const eventId = item.qty > 0 ? logEvent(item, how, item.qty) : undefined;
       commit((s) => {
         const items = s.items.map((i) => (i.id === id ? { ...i, qty: 0, expires: undefined } : i));
-        return { items, list: ensureListed(s.list, items.find((i) => i.id === id)!) };
-      }, message, eventId);
+        return { ...s, items, list: ensureListed(s.list, items.find((i) => i.id === id)!) };
+      }, message, eventId ? [eventId] : undefined);
     },
     [commit],
   );
@@ -274,6 +301,7 @@ function useStore() {
       const exists = stateRef.current?.items.some((i) => i.id === item.id);
       commit(
         (s) => ({
+          ...s,
           items: exists ? s.items.map((i) => (i.id === item.id ? item : i)) : [...s.items, item],
           list: s.list.map((e) => (e.itemId === item.id ? { ...e, name: item.name, section: item.section } : e)),
         }),
@@ -288,6 +316,7 @@ function useStore() {
       const item = stateRef.current?.items.find((i) => i.id === id);
       commit(
         (s) => ({
+          ...s,
           items: s.items.filter((i) => i.id !== id),
           list: s.list.map((e) => (e.itemId === id ? { ...e, itemId: undefined } : e)),
         }),
@@ -356,10 +385,70 @@ function useStore() {
               });
             }
           }
-          return { items, list: st.list.filter((x) => !x.checked) };
+          return { ...st, items, list: st.list.filter((x) => !x.checked) };
         },
         count === 1 ? "1 item guardado na despensa." : `${count} itens guardados na despensa.`,
       );
+    },
+    [commit],
+  );
+
+  const saveRecipe = useCallback(
+    (recipe: Recipe) => {
+      const exists = stateRef.current?.recipes.some((r) => r.id === recipe.id);
+      commit(
+        (s) => ({
+          ...s,
+          recipes: exists ? s.recipes.map((r) => (r.id === recipe.id ? recipe : r)) : [...s.recipes, recipe],
+        }),
+        exists ? undefined : `${recipe.name} guardada.`,
+      );
+    },
+    [commit],
+  );
+
+  const removeRecipe = useCallback(
+    (id: string) => {
+      const recipe = stateRef.current?.recipes.find((r) => r.id === id);
+      commit((s) => ({ ...s, recipes: s.recipes.filter((r) => r.id !== id) }), `${recipe?.name ?? "Receita"} excluída.`);
+    },
+    [commit],
+  );
+
+  const cookRecipe = useCallback(
+    (id: string) => {
+      const s = stateRef.current;
+      const recipe = s?.recipes.find((r) => r.id === id);
+      if (!s || !recipe) return;
+      const eventIds: string[] = [];
+      const addedNames: string[] = [];
+      let items = s.items;
+      let list = s.list;
+      for (const ing of recipe.ingredients) {
+        const item = (ing.itemId ? items.find((i) => i.id === ing.itemId) : undefined) ?? items.find((i) => i.name.toLowerCase() === ing.name.toLowerCase());
+        if (!item) {
+          if (!list.some((e) => !e.checked && e.name.toLowerCase() === ing.name.toLowerCase())) {
+            list = [...list, { id: newEntryId(), name: ing.name, section: "Mercearia", qty: 1, checked: false }];
+            addedNames.push(ing.name);
+          }
+          continue;
+        }
+        const taken = Math.min(ing.qty, item.qty);
+        if (taken > 0) eventIds.push(logEvent(item, "used", taken));
+        const left = +(item.qty - taken).toFixed(2);
+        items = items.map((i) => (i.id === item.id ? { ...i, qty: left } : i));
+        const updated = items.find((i) => i.id === item.id)!;
+        list = ensureListed(list, updated);
+        if (taken < ing.qty && !list.some((e) => !e.checked && (e.itemId === item.id || e.name.toLowerCase() === ing.name.toLowerCase()))) {
+          list = [...list, { id: newEntryId(), name: item.name, section: item.section, itemId: item.id, qty: 1, checked: false }];
+          addedNames.push(item.name);
+        }
+      }
+      const message =
+        addedNames.length === 0
+          ? `${recipe.name}: ingredientes dados como usados.`
+          : `${recipe.name}: ingredientes usados. ${addedNames.length === 1 ? "1 foi pra lista" : `${addedNames.length} foram pra lista`}.`;
+      commit((st) => ({ ...st, items, list }), message, eventIds.length ? eventIds : undefined);
     },
     [commit],
   );
@@ -384,10 +473,20 @@ function useStore() {
     updateEntry,
     removeEntry,
     storeCart,
+    saveRecipe,
+    removeRecipe,
+    cookRecipe,
   };
 }
 
-type Store = ReturnType<typeof useStore> & { openSheet: (item?: Item) => void; sheetItem: Item | null | undefined; closeSheet: () => void };
+type Store = ReturnType<typeof useStore> & {
+  openSheet: (item?: Item) => void;
+  sheetItem: Item | null | undefined;
+  closeSheet: () => void;
+  openRecipeSheet: (recipe?: Recipe) => void;
+  sheetRecipe: Recipe | null | undefined;
+  closeRecipeSheet: () => void;
+};
 
 const Ctx = createContext<Store | null>(null);
 
@@ -396,7 +495,12 @@ export function PantryProvider({ children }: { children: React.ReactNode }) {
   const [sheetItem, setSheetItem] = useState<Item | null | undefined>(undefined);
   const openSheet = useCallback((item?: Item) => setSheetItem(item ?? null), []);
   const closeSheet = useCallback(() => setSheetItem(undefined), []);
-  return <Ctx.Provider value={{ ...store, sheetItem, openSheet, closeSheet }}>{children}</Ctx.Provider>;
+  const [sheetRecipe, setSheetRecipe] = useState<Recipe | null | undefined>(undefined);
+  const openRecipeSheet = useCallback((recipe?: Recipe) => setSheetRecipe(recipe ?? null), []);
+  const closeRecipeSheet = useCallback(() => setSheetRecipe(undefined), []);
+  return (
+    <Ctx.Provider value={{ ...store, sheetItem, openSheet, closeSheet, sheetRecipe, openRecipeSheet, closeRecipeSheet }}>{children}</Ctx.Provider>
+  );
 }
 
 export function usePantry() {

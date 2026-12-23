@@ -85,6 +85,12 @@ export const IconBars = (p: P) => (
   </Svg>
 );
 
+export const IconBook = (p: P) => (
+  <Svg {...p}>
+    <path d="M4 5.5c2.5-1.5 6-1.5 8 0v13c-2-1.5-5.5-1.5-8 0ZM20 5.5c-2.5-1.5-6-1.5-8 0v13c2-1.5 5.5-1.5 8 0Z" />
+  </Svg>
+);
+
 export const IconSun = (p: P) => (
   <Svg {...p}>
     <circle cx="12" cy="12" r="4" />

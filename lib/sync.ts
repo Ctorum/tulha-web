@@ -1,5 +1,5 @@
-import { ApiError, entryToApi, itemToApi, send, type ConsumeEvent } from "./api";
-import type { ListEntry, Item } from "./pantry";
+import { ApiError, entryToApi, itemToApi, recipeToApi, send, type ConsumeEvent } from "./api";
+import type { ListEntry, Item, Recipe } from "./pantry";
 
 type Op = { key: string; method: "PUT" | "DELETE" | "POST"; path: string; body?: unknown };
 
@@ -66,7 +66,10 @@ export function dequeueEvent(id: string) {
   enqueue({ key: `evt:${id}`, method: "DELETE", path: `/events/${id}` });
 }
 
-export function enqueueDiff(prev: { items: Item[]; list: ListEntry[] }, next: { items: Item[]; list: ListEntry[] }) {
+export function enqueueDiff(
+  prev: { items: Item[]; list: ListEntry[]; recipes: Recipe[] },
+  next: { items: Item[]; list: ListEntry[]; recipes: Recipe[] },
+) {
   const changed = <T extends { id: string }>(a: T[], b: T[]) => {
     const old = new Map(a.map((x) => [x.id, JSON.stringify(x)]));
     return {
@@ -76,12 +79,14 @@ export function enqueueDiff(prev: { items: Item[]; list: ListEntry[] }, next: { 
   };
   const it = changed(prev.items, next.items);
   const li = changed(prev.list, next.list);
-  const put = (kind: "items" | "list", id: string, body: unknown) =>
-    enqueue({ key: `${kind}:${id}`, method: "PUT", path: `/${kind === "items" ? "items" : "list"}/${id}`, body });
-  const del = (kind: "items" | "list", id: string) =>
-    enqueue({ key: `${kind}:${id}`, method: "DELETE", path: `/${kind === "items" ? "items" : "list"}/${id}` });
+  const rc = changed(prev.recipes, next.recipes);
+  const put = (kind: "items" | "list" | "recipes", id: string, body: unknown) =>
+    enqueue({ key: `${kind}:${id}`, method: "PUT", path: `/${kind}/${id}`, body });
+  const del = (kind: "items" | "list" | "recipes", id: string) => enqueue({ key: `${kind}:${id}`, method: "DELETE", path: `/${kind}/${id}` });
   it.put.forEach((i) => put("items", i.id, itemToApi(i)));
   li.put.forEach((e) => put("list", e.id, entryToApi(e)));
+  rc.put.forEach((r) => put("recipes", r.id, recipeToApi(r)));
+  rc.del.forEach((r) => del("recipes", r.id));
   li.del.forEach((e) => del("list", e.id));
   it.del.forEach((i) => del("items", i.id));
 }

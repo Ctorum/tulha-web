@@ -1,4 +1,4 @@
-import { PLACES, SECTIONS, type Item, type ListEntry, type Place, type Section } from "./pantry";
+import { PLACES, SECTIONS, type Ingredient, type Item, type ListEntry, type Place, type Recipe, type Section } from "./pantry";
 
 export const API_URL = (
   process.env.NEXT_PUBLIC_API_URL ?? (typeof window === "undefined" ? "http://localhost:8081" : `http://${window.location.hostname}:8081`)
@@ -146,6 +146,28 @@ export const entryToApi = (e: ListEntry): ApiEntry => ({
   expires: e.expires ?? null,
 });
 
+type ApiIngredient = { name: string; qty: number; unit: string; item_id: string | null };
+type ApiRecipe = { id: string; name: string; servings: number; instructions: string; ingredients: ApiIngredient[] };
+
+export const ingredientFromApi = (i: ApiIngredient): Ingredient => ({ name: i.name, qty: Number(i.qty) || 0, unit: i.unit, itemId: i.item_id ?? undefined });
+export const ingredientToApi = (i: Ingredient): ApiIngredient => ({ name: i.name, qty: i.qty, unit: i.unit, item_id: i.itemId ?? null });
+
+export const recipeFromApi = (r: ApiRecipe): Recipe => ({
+  id: r.id,
+  name: r.name,
+  servings: r.servings,
+  instructions: r.instructions,
+  ingredients: (r.ingredients ?? []).map(ingredientFromApi),
+});
+
+export const recipeToApi = (r: Recipe): ApiRecipe => ({
+  id: r.id,
+  name: r.name,
+  servings: r.servings,
+  instructions: r.instructions,
+  ingredients: r.ingredients.map(ingredientToApi),
+});
+
 export type ConsumeEvent = {
   id: string;
   item_id: string | null;
@@ -158,6 +180,6 @@ export type ConsumeEvent = {
 };
 
 export async function getState() {
-  const d = await send<{ items: ApiItem[] | null; list: ApiEntry[] | null }>("GET", "/state");
-  return { items: (d?.items ?? []).map(itemFromApi), list: (d?.list ?? []).map(entryFromApi) };
+  const d = await send<{ items: ApiItem[] | null; list: ApiEntry[] | null; recipes: ApiRecipe[] | null }>("GET", "/state");
+  return { items: (d?.items ?? []).map(itemFromApi), list: (d?.list ?? []).map(entryFromApi), recipes: (d?.recipes ?? []).map(recipeFromApi) };
 }

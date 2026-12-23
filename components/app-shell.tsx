@@ -6,6 +6,7 @@ import { useAuth } from "@/lib/auth";
 import { PantryProvider } from "@/lib/pantry";
 import { ItemSheet, Nav, StorageNotice, Toast } from "./shell";
 import { HouseholdLink } from "./household-link";
+import { RecipeSheet } from "./recipe-sheet";
 
 const PUBLIC_PATHS = new Set(["/login", "/signup"]);
 const ONBOARDING_PATH = "/onboarding";
@@ -65,6 +66,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         {children}
       </main>
       <ItemSheet />
+      <RecipeSheet />
       <Toast />
     </PantryProvider>
   );
